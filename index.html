@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NGEGEH POS System</title>
+  <style>
+    /* Tema warna korporat NGEGEH: Oren + Light Oren */
+    :root{
+      --bg:#1a1008; --panel:#241307; --panel2:#2f1d10; --cream:#fff4e8; --cream2:#fffaf4;
+      --text:#fff8ef; --muted:#c6a78d; --ink:#21140b; --brand:#f58220; --brand2:#ffb35c;
+      --green:#d86a1c; --danger:#d84f3f; --line:rgba(255,255,255,.12); --shadow:0 24px 60px rgba(0,0,0,.28);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;background:linear-gradient(135deg,#120904 0%,#241307 45%,#3a1c09 100%);color:var(--text)}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer;border:0}
+    .hidden{display:none!important}
+    .muted{color:#8b6a52}.soft-muted{color:#d7b595}
+    .login-screen{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:40px;padding:48px;position:relative;overflow:hidden}
+    .login-screen:before{content:"";position:absolute;inset:auto -20% -35% 35%;height:620px;background:radial-gradient(circle,rgba(245,130,32,.28),transparent 62%);pointer-events:none}
+    .hero-card{position:relative;z-index:1;max-width:720px}.hero-logo{width:min(520px,82vw);display:block;filter:drop-shadow(0 22px 28px rgba(0,0,0,.28));margin-bottom:36px}
+    .badge{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid rgba(245,130,32,.45);border-radius:999px;background:rgba(245,130,32,.10);color:#ffd6a3;font-weight:800;font-size:13px;letter-spacing:.02em}
+    .hero-card h1{font-size:clamp(36px,5vw,76px);line-height:.95;margin:20px 0 18px;letter-spacing:-.055em}.hero-card p{font-size:18px;line-height:1.7;color:#f3d8bd;max-width:660px;margin:0}
+    .login-panel{position:relative;z-index:1;background:rgba(248,242,231,.95);color:var(--ink);border-radius:36px;padding:34px;box-shadow:var(--shadow);backdrop-filter:blur(18px)}
+    .login-panel h2{margin:0 0 8px;font-size:28px;letter-spacing:-.03em}.login-panel p{margin:0 0 24px;color:#7a5b44;line-height:1.5}
+    .field{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}.field label{font-size:12px;font-weight:900;color:#7a5b44;text-transform:uppercase;letter-spacing:.07em}
+    .field input,.field select,.field textarea,.filter-row input,.filter-row select{border:1px solid #f1d4ba;background:#fff;border-radius:16px;padding:14px 16px;outline:0;color:#2b180c;width:100%}.field textarea{resize:vertical;min-height:86px}
+    .field input:focus,.field select:focus,.field textarea:focus,.filter-row input:focus{border-color:var(--brand);box-shadow:0 0 0 4px rgba(245,130,32,.16)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 18px;border-radius:16px;font-weight:900;transition:.18s ease;background:#3a2110;color:#fff;text-decoration:none}.btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+    .btn.primary{background:linear-gradient(135deg,var(--brand),#b94d12);color:#fff}.btn.ghost{background:rgba(255,255,255,.10);border:1px solid var(--line);color:var(--text)}.btn.light{background:#fff0df;color:#2b180c}.btn.danger{background:var(--danger);color:#fff}.btn.small{padding:8px 10px;border-radius:12px;font-size:13px}.btn.block{width:100%}
+    .demo-box{margin-top:18px;padding:16px;border-radius:18px;background:#fff0df;color:#624027;font-size:13px;line-height:1.6}.demo-box code{background:#fff2e4;padding:2px 6px;border-radius:8px;color:#8b3a0d}.logo-preview-box{border:1px dashed #f58220;background:#fff7ef;border-radius:24px;padding:22px;display:grid;place-items:center;min-height:180px;margin:14px 0}.logo-preview-box img{max-width:320px;max-height:150px;width:auto;height:auto;object-fit:contain}.super-admin-alert{border:1px solid #ffd3a4;background:#fff5ea;color:#6d3511;border-radius:18px;padding:14px;line-height:1.55;margin:12px 0}.system-health-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:14px}.system-health-grid .stat{box-shadow:none;border:1px solid #f3dcc5}.text-editor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}.text-editor-section{border:1px solid #f3dcc5;background:#fffaf4;border-radius:22px;padding:16px}.text-editor-section h3{margin:0 0 12px;font-size:16px}.text-editor-section .field{margin-bottom:12px}.text-editor-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.system-text-note{font-size:13px;line-height:1.55;color:#7a5b44;background:#fff0df;border-radius:16px;padding:12px;margin-bottom:14px}.text-editor-section input{font-size:13px}.text-editor-top p{margin:5px 0 0;font-size:13px;line-height:1.35}.text-editor-compact-controls{display:grid;grid-template-columns:minmax(220px,320px) minmax(220px,1fr);gap:12px;align-items:end;margin:14px 0}.text-editor-compact-controls .field{margin-bottom:0}.compact-text-card{border:1px solid #f3dcc5;background:#fffaf4;border-radius:22px;padding:14px}.compact-text-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 4px 14px}.compact-text-head h3{margin:0;font-size:16px;letter-spacing:-.02em}.compact-text-head span{font-size:12px;font-weight:900;color:#9a420f;background:#fff0df;border-radius:999px;padding:6px 10px}.compact-text-list{display:grid;gap:9px}.text-row{display:grid;grid-template-columns:minmax(170px,.72fr) 1.28fr;gap:10px;align-items:center;background:#fff;border:1px solid #f3dcc5;border-radius:16px;padding:10px}.text-row label{font-size:12px;font-weight:900;color:#7a5b44;text-transform:uppercase;letter-spacing:.05em}.text-row label small{display:block;margin-top:3px;font-size:10px;letter-spacing:0;text-transform:none;color:#a88569;font-weight:800}.text-row input{border:1px solid #f1d4ba;background:#fffaf4;border-radius:13px;padding:10px 12px;color:#2b180c;font-size:13px;width:100%;outline:0}.text-row input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(245,130,32,.13)}@media(max-width:760px){.text-editor-compact-controls,.text-row{grid-template-columns:1fr}.compact-text-head{align-items:flex-start;flex-direction:column}}
+    .app{display:grid;grid-template-columns:290px 1fr;min-height:100vh}.sidebar{background:rgba(10,13,12,.84);border-right:1px solid var(--line);padding:26px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:22px}
+    .brandmark{padding:14px 10px 20px;border-bottom:1px solid var(--line)}.brandmark img{width:220px;max-width:100%;display:block}.role-pill{margin-top:14px;display:inline-flex;border-radius:999px;background:rgba(245,130,32,.13);border:1px solid rgba(245,130,32,.25);padding:7px 12px;font-size:12px;color:#ffd0a1;font-weight:900;text-transform:uppercase}
+    .nav{display:flex;flex-direction:column;gap:8px}.nav button{width:100%;text-align:left;background:transparent;color:#ffe9d4;border:1px solid transparent;padding:13px 14px;border-radius:16px;font-weight:800;display:flex;align-items:center;gap:10px}.nav button:hover,.nav button.active{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.10)}.nav button.active{color:#fff;box-shadow:inset 3px 0 0 var(--brand2)}.nav-separator{height:1px;background:rgba(255,255,255,.12);margin:8px 0 4px}.nav-group-label{font-size:11px;font-weight:950;letter-spacing:.08em;text-transform:uppercase;color:#d7b595;padding:3px 12px 0}.nav button.nav-action{background:rgba(245,130,32,.10);border-color:rgba(245,130,32,.20);color:#f3dca2}.nav button.nav-action:hover{background:rgba(245,130,32,.17);border-color:rgba(245,130,32,.34)}
+    .sidebar-footer{margin-top:auto;color:#d7b595;font-size:13px;line-height:1.5}.main{padding:30px 34px 46px;overflow:hidden}.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:24px}.topbar h1{margin:0;font-size:34px;letter-spacing:-.045em}.topbar p{margin:7px 0 0;color:#e8c9ac}
+    .top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}.user-card{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.08);border:1px solid var(--line);padding:10px 12px;border-radius:18px;white-space:nowrap}.logout-top{padding:11px 14px;border-radius:16px;white-space:nowrap}.avatar{width:38px;height:38px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,var(--green),var(--brand));font-weight:900}
+    .grid{display:grid;gap:18px}.grid.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .stat,.panel{background:rgba(248,242,231,.98);color:var(--ink);border-radius:26px;padding:24px;box-shadow:0 18px 42px rgba(0,0,0,.14);overflow:hidden}.stat{padding:22px}.stat .label{font-size:13px;font-weight:900;color:#7a5b44;text-transform:uppercase;letter-spacing:.06em}.stat .value{font-size:31px;letter-spacing:-.05em;margin-top:10px;font-weight:950}.stat .note{font-size:13px;color:#8b6a52;margin-top:8px}.panel h2{margin:0 0 18px;font-size:22px;letter-spacing:-.035em}
+    .panel-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}.panel-header h2{margin:0}.form-row{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;align-items:end}.span-2{grid-column:span 2}.span-3{grid-column:span 3}.span-4{grid-column:span 4}.span-5{grid-column:span 5}.span-6{grid-column:span 6}.span-8{grid-column:span 8}.span-12{grid-column:span 12}
+    .table-wrap{overflow:auto;border-radius:18px;border:1px solid #f1d4ba;background:#fff}table{width:100%;border-collapse:collapse;font-size:14px;min-width:720px}th,td{padding:14px;border-bottom:1px solid #f3dcc5;text-align:left;vertical-align:top}th{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:#7a5b44;background:#fff0df}tr:last-child td{border-bottom:0}
+    .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;background:#fff1e3;color:#9a420f;font-weight:900;font-size:12px}.chip.gold{background:#ffe6bf;color:#8b3a0d}.chip.red{background:#ffe5dc;color:#9d2f1b}
+    .chart{height:260px;display:flex;align-items:end;gap:12px;padding:16px;border-radius:20px;background:#fff;border:1px solid #f3dcc5}.bar{flex:1;min-width:24px;background:linear-gradient(180deg,var(--brand2),var(--brand));border-radius:12px 12px 6px 6px;position:relative;transition:.2s}.bar-label{position:absolute;left:50%;bottom:-28px;transform:translateX(-50%);font-size:11px;color:#6d6e66;white-space:nowrap}.bar-value{position:absolute;left:50%;top:-24px;transform:translateX(-50%);font-size:11px;font-weight:900;color:#5b2a0d;white-space:nowrap}
+    .product-grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px;margin:18px 0}.product-card{background:#fff;border:1px solid #f2d2b4;border-radius:22px;padding:12px;display:flex;flex-direction:column;gap:12px;transition:.18s ease;box-shadow:0 10px 28px rgba(0,0,0,.06);text-align:left}.product-card:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(0,0,0,.10)}.product-card.active{border-color:var(--brand);box-shadow:0 0 0 3px rgba(245,130,32,.14),0 16px 34px rgba(0,0,0,.10)}
+    .product-thumb{aspect-ratio:1/1;border-radius:18px;overflow:hidden;background:linear-gradient(135deg,#fff0df,#ffd7a5);border:1px solid #f2d2b4;display:grid;place-items:center}.product-thumb img,.product-preview img,.mini-thumb img{width:100%;height:100%;object-fit:cover;display:block}.product-name{font-weight:950;font-size:15px;line-height:1.35;color:#171c18}.product-category{font-size:11px;color:#8b6a52;text-transform:uppercase;letter-spacing:.07em}.product-price{font-size:17px;font-weight:950;color:#b94d12}
+    .product-selected-summary{display:flex;align-items:center;gap:14px;padding:14px;border-radius:20px;background:#fff;border:1px solid #f2d2b4;margin-bottom:16px}.mini-thumb{width:72px;height:72px;border-radius:18px;overflow:hidden;flex-shrink:0;background:#ffe1bd;border:1px solid #f2d2b4}.product-selected-summary h3{margin:0 0 4px;font-size:18px}.product-selected-summary p{margin:0;color:#8b6a52;line-height:1.45}.product-library-header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:10px}.product-library-header .muted{font-size:13px}
+    .scanner-box{padding:14px;border-radius:20px;background:#fff2e8;border:1px dashed #f58220;margin:12px 0 16px}.scanner-box .form-row{align-items:end}.scanner-help{font-size:12px;color:#8b5a35;margin-top:8px}
+    .sales-option-block{margin:18px 0}.sales-option-title{font-size:13px;font-weight:900;color:#7a5b44;text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px}.option-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}.option-card{background:#fff;border:1px solid #f2d2b4;border-radius:18px;padding:14px 12px;text-align:center;font-weight:900;color:#2b180c;box-shadow:0 8px 24px rgba(0,0,0,.05);transition:.18s ease}.option-card:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(0,0,0,.08)}.option-card.active{background:linear-gradient(135deg,#fff0df,#ffc77d);border-color:#f58220;box-shadow:0 0 0 3px rgba(245,130,32,.14),0 12px 28px rgba(0,0,0,.08)}.option-card small{display:block;margin-top:4px;font-weight:700;color:#8b6a52}.discount-custom-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin-top:12px}.discount-badge{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:72px;padding:10px 12px;border-radius:14px;background:#fff2e4;border:1px solid #ffc07a;font-weight:900;color:#b94d12}.note-card{padding:16px 14px}.note-card small{text-transform:none;letter-spacing:0;font-size:12px}
+    .product-preview{width:60px;height:60px;border-radius:14px;overflow:hidden;background:#ffe1bd;border:1px solid #f2d2b4}.cart{display:grid;gap:10px;margin:14px 0}.cart-row{display:grid;grid-template-columns:1fr 90px 40px;gap:10px;align-items:center;background:#fff;border:1px solid #f3dcc5;border-radius:16px;padding:10px}.cart-name{font-weight:900}.total-box{display:flex;justify-content:space-between;align-items:center;background:#21140b;color:#fff;border-radius:20px;padding:18px 20px;margin:16px 0}.total-box span{color:#e8c9ac}.total-box strong{font-size:28px;letter-spacing:-.04em}.sales-mini-header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px;padding:12px 14px;border-radius:20px;background:#fff2e8;border:1px solid #ffc07a}.sales-mini-header h2{margin:0;font-size:19px;letter-spacing:-.03em}.sales-mini-header p{margin:3px 0 0;color:#8b6a52;font-size:13px;line-height:1.35}.sales-mini-header .chip{white-space:nowrap}
+    .empty{padding:26px;text-align:center;color:#8b6a52}.filter-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.filter-row input,.filter-row select{width:auto;min-width:190px;padding:11px 13px}
+    .toast{position:fixed;right:26px;bottom:26px;background:#1d1008;color:#fff;padding:14px 18px;border-radius:16px;box-shadow:0 18px 42px rgba(0,0,0,.30);z-index:99;opacity:0;transform:translateY(14px);transition:.25s}.toast.show{opacity:1;transform:translateY(0)}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.62);display:grid;place-items:center;z-index:80;padding:20px}.modal-card{width:min(820px,100%);max-height:88vh;overflow:auto;background:#fff4e8;color:#21140b;border-radius:28px;padding:26px;box-shadow:var(--shadow)}
+    .receipt-card{background:#fff;color:#21140b;border-radius:24px;border:1px solid #f2d2b4;overflow:hidden}.receipt-head{padding:24px;text-align:center;background:linear-gradient(135deg,#1d1008,#6b2c0c);color:#fff}.receipt-head img{max-width:230px;margin:0 auto 14px;display:block}.receipt-head h2{margin:0;font-size:20px;letter-spacing:.06em}.receipt-body{padding:24px}.receipt-meta{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}.receipt-meta div{padding:10px 12px;background:#fff4e8;border-radius:14px;font-size:13px}.receipt-table{min-width:0}.receipt-table th,.receipt-table td{padding:10px;font-size:13px}.receipt-total{display:flex;justify-content:space-between;align-items:center;background:#21140b;color:#fff;border-radius:18px;padding:16px 18px;margin-top:16px}.receipt-total strong{font-size:26px}.receipt-thanks{text-align:center;margin:18px 0 4px;color:#7a5b44;font-weight:800}
+    .top-product-list{display:grid;gap:12px}.top-product-row{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;background:#fff;border:1px solid #f3dcc5;border-radius:18px;padding:12px}.top-product-row .rank{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:#3a2110;color:#fff;font-weight:950}.mini-bar-track{height:8px;background:#ffe6cf;border-radius:999px;margin-top:8px;overflow:hidden}.mini-bar-fill{height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2));border-radius:999px}
+    .only-staff-note{margin-bottom:18px;padding:16px 18px;border-radius:20px;background:rgba(245,130,32,.12);border:1px solid rgba(245,130,32,.28);color:#ffd0a1;line-height:1.5}
+    @media(max-width:1100px){.grid.cols-4{grid-template-columns:repeat(2,1fr)}.grid.cols-3,.grid.cols-2{grid-template-columns:1fr}.form-row{grid-template-columns:1fr}.span-2,.span-3,.span-4,.span-5,.span-6,.span-8,.span-12{grid-column:span 1}.login-screen{grid-template-columns:1fr;padding:28px}.hero-logo{width:360px}.app{grid-template-columns:1fr}.sidebar{position:relative;height:auto}.main{padding:22px}.topbar{flex-direction:column}.top-actions{width:100%;justify-content:space-between}.cart-row{grid-template-columns:1fr 70px 36px}.receipt-meta{grid-template-columns:1fr}}
+
+    .sales-menu-toggle{display:none}
+    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.48);z-index:74;backdrop-filter:blur(2px)}
+    .app.sales-compact{grid-template-columns:1fr}
+    .app.sales-compact .sales-menu-toggle{display:inline-flex}
+    .app.sales-compact .main{width:100%;max-width:100%;overflow:visible}
+    .app.sales-compact .topbar{margin-bottom:12px;align-items:center;flex-direction:row}
+    .app.sales-compact .topbar h1{font-size:25px;letter-spacing:-.04em}
+    .app.sales-compact .topbar p{font-size:13px;line-height:1.35;margin-top:3px}
+    .app.sales-compact .panel{padding:18px;border-radius:22px}
+    .app.sales-compact .sales-option-block{margin:14px 0}
+    .app.sales-compact .scanner-box{margin:10px 0 12px;padding:12px}
+    @media(orientation:landscape) and (min-width:760px){
+      .app.sales-compact .sidebar{position:fixed;left:0;top:0;bottom:0;height:100vh;width:290px;z-index:90;transform:translateX(calc(-100% - 8px));transition:transform .24s ease;box-shadow:24px 0 60px rgba(0,0,0,.35)}
+      .app.sales-compact.sidebar-open .sidebar{transform:translateX(0)}
+      .app.sales-compact.sidebar-open ~ .sidebar-overlay{display:block}
+      .app.sales-compact .main{padding:22px 28px 42px}
+      .app.sales-compact .topbar{position:sticky;top:12px;z-index:70;background:rgba(11,15,14,.78);border:1px solid var(--line);border-radius:24px;padding:14px 16px;backdrop-filter:blur(16px);box-shadow:0 14px 34px rgba(0,0,0,.18)}
+      .app.sales-compact .product-grid-cards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+    }
+    @media(orientation:portrait), (max-width:759px){
+      .app.sales-compact{display:block}
+      .app.sales-compact .sidebar{position:sticky;top:0;height:auto;width:100%;z-index:70;transform:none!important;padding:10px 14px;border-right:0;border-bottom:1px solid var(--line);display:block;background:rgba(10,13,12,.94)}
+      .app.sales-compact .brandmark,.app.sales-compact .sidebar-footer{display:none}
+      .app.sales-compact .nav{display:flex;flex-direction:row;gap:8px;overflow-x:auto;white-space:nowrap;padding-bottom:2px;scrollbar-width:thin}
+      .app.sales-compact .nav button{width:auto;min-width:max-content;padding:10px 12px;border-radius:14px;font-size:13px;flex:0 0 auto}
+      .app.sales-compact .nav button.active{box-shadow:inset 0 -3px 0 var(--brand2)}
+      .app.sales-compact .sales-menu-toggle{display:none}
+      .app.sales-compact .main{padding:16px}
+      .app.sales-compact .topbar{margin-bottom:12px;align-items:flex-start;gap:12px}
+      .app.sales-compact .topbar h1{font-size:24px}
+      .app.sales-compact .topbar p{display:none}
+      .sales-mini-header{align-items:flex-start;flex-direction:column;gap:8px;padding:12px}
+      .app.sales-compact .product-grid-cards{grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:12px}
+    }
+    @media print{body{background:#fff!important}body *{visibility:hidden!important}.modal,.modal *{visibility:visible!important}.modal{position:static!important;background:#fff!important;padding:0!important;display:block!important}.modal-card{box-shadow:none!important;border-radius:0!important;max-height:none!important;overflow:visible!important;width:100%!important;padding:0!important;background:#fff!important}.modal .btn,.panel-header .btn{display:none!important}.receipt-card{border:0!important;border-radius:0!important}.receipt-head{print-color-adjust:exact;-webkit-print-color-adjust:exact}.receipt-body{padding:18px!important}}
+  </style>
+</head>
+<body>
+  <section id="loginScreen" class="login-screen">
+    <div class="hero-card">
+      <img src="assets/ngegeh-logo-light-crop.png" data-logo="main" class="hero-logo" alt="NGEGEH by WAMB Malaysia" />
+      <span class="badge">POS System · Jualan Harian, Bulanan & Tahunan</span>
+      <h1>Sistem jualan ringkas, kemas dan mudah dipantau.</h1>
+      <p>Direka khas untuk NGEGEH by WAMB Malaysia dengan kawalan akses Admin dan Staf, rekod transaksi, laporan jualan, statistik, barcode scanner dan resit cetakan.</p>
+    </div>
+    <form id="loginForm" class="login-panel">
+      <h2>Log Masuk</h2>
+      <p>Masukkan akaun untuk mula menggunakan sistem POS.</p>
+      <div class="field"><label>Username</label><input id="username" autocomplete="username" placeholder="Masukkan username" required /></div>
+      <div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required /></div>
+      <button class="btn primary block" type="submit">Masuk ke POS</button>
+    </form>
+  </section>
+
+  <section id="app" class="app hidden">
+    <aside class="sidebar">
+      <div class="brandmark">
+        <img src="assets/ngegeh-logo-light-crop.png" data-logo="main" alt="NGEGEH by WAMB Malaysia" />
+        <span id="rolePill" class="role-pill">ADMIN</span>
+      </div>
+      <nav id="nav" class="nav"></nav>
+      <div class="sidebar-footer"><strong>NGEGEH POS</strong><br>Status LIVE. Data sistem disimpan dalam browser menggunakan LocalStorage. Buat backup JSON secara berkala.</div>
+    </aside>
+    <main class="main">
+      <div class="topbar">
+        <div><h1 id="pageTitle">Dashboard</h1><p id="pageSubtitle">Pantauan prestasi jualan NGEGEH by WAMB Malaysia.</p></div>
+        <div class="top-actions"><button id="salesMenuToggle" class="btn ghost sales-menu-toggle" onclick="toggleSalesMenu()">☰ Menu Sistem</button><div class="user-card"><div class="avatar" id="avatar">A</div><div><strong id="currentName">Admin</strong><br><span class="soft-muted" id="currentRole">Full access</span></div></div><button class="btn ghost logout-top" onclick="logout()">Log Keluar</button></div>
+      </div>
+      <div id="staffNote" class="only-staff-note hidden">Mod staf hanya dibenarkan untuk memasukkan jualan harian dan melihat rekod jualan hari ini sahaja.</div>
+      <div id="view"></div>
+    </main>
+  </section>
+  <div id="sidebarOverlay" class="sidebar-overlay" onclick="closeSalesMenu()"></div>
+  <div id="toast" class="toast"></div>
+  <div id="modal" class="modal hidden"><div class="modal-card" id="modalCard"></div></div>
+
+  <script>
+    const STORAGE_KEY = 'ngegeh_pos_v2';
+    const LEGACY_KEY = 'ngegeh_pos_v1';
+    const todayISO = () => new Date().toISOString().slice(0,10);
+    const fmtRM = n => 'RM ' + Number(n || 0).toLocaleString('ms-MY',{minimumFractionDigits:2, maximumFractionDigits:2});
+    const id = prefix => prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,6).toUpperCase();
+    const monthKey = d => d.slice(0,7);
+    const yearKey = d => d.slice(0,4);
+    const deepClone = obj => JSON.parse(JSON.stringify(obj));
+    const escapeHTML = str => String(str ?? '').replace(/[&<>'"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[m]));
+    const DEFAULT_LOGO = 'assets/ngegeh-logo-light-crop.png';
+    const DEFAULT_INTERFACE_TEXTS = {
+      "loginBadge": [
+            "Login badge",
+            "POS System · Jualan Harian, Bulanan & Tahunan"
+      ],
+      "loginHeroTitle": [
+            "Tajuk utama login",
+            "Sistem jualan ringkas, kemas dan mudah dipantau."
+      ],
+      "loginHeroSubtitle": [
+            "Ayat penerangan login",
+            "Direka khas untuk NGEGEH by WAMB Malaysia dengan kawalan akses Admin dan Staf, rekod transaksi, laporan jualan, statistik, barcode scanner dan resit cetakan."
+      ],
+      "loginTitle": [
+            "Tajuk form login",
+            "Log Masuk"
+      ],
+      "loginHelp": [
+            "Ayat form login",
+            "Masukkan akaun untuk mula menggunakan sistem POS."
+      ],
+      "loginButton": [
+            "Butang login",
+            "Masuk ke POS"
+      ],
+      "demoAccount": [
+            "Label akaun sistem",
+            "Akaun sistem:"
+      ],
+      "sidebarTitle": [
+            "Tajuk sidebar",
+            "NGEGEH POS"
+      ],
+      "sidebarInfo": [
+            "Info sidebar",
+            "Status LIVE. Data sistem disimpan dalam browser menggunakan LocalStorage. Buat backup JSON secara berkala."
+      ],
+      "menuDashboard": [
+            "Menu dashboard",
+            "Dashboard"
+      ],
+      "menuDailySales": [
+            "Menu masuk jualan",
+            "Masuk Jualan"
+      ],
+      "menuRecords": [
+            "Menu rekod jualan",
+            "Rekod Jualan"
+      ],
+      "menuProducts": [
+            "Menu produk",
+            "Produk"
+      ],
+      "menuUsers": [
+            "Menu pengguna",
+            "Pengguna"
+      ],
+      "menuSettings": [
+            "Menu tetapan",
+            "Tetapan"
+      ],
+      "menuSuperAdmin": [
+            "Menu super admin",
+            "Super Admin"
+      ],
+      "menuSystem": [
+            "Butang menu sistem",
+            "☰ Menu Sistem"
+      ],
+      "menuSalesReference": [
+            "Label rujukan jualan",
+            "Rujukan Jualan"
+      ],
+      "menuTodayRecords": [
+            "Menu rekod hari ini",
+            "Rekod Hari Ini"
+      ],
+      "menuStockRecords": [
+            "Menu rekod stok",
+            "Rekod Stok"
+      ],
+      "logout": [
+            "Butang log keluar",
+            "Log Keluar"
+      ],
+      "roleSuper": [
+            "Role super admin",
+            "SUPER ADMIN · LIVE SYSTEM"
+      ],
+      "roleAdmin": [
+            "Role admin",
+            "ADMIN · FULL ACCESS"
+      ],
+      "roleStaff": [
+            "Role staf",
+            "STAF · JUALAN HARIAN"
+      ],
+      "currentRoleSuper": [
+            "Info role super admin",
+            "Status LIVE & kawalan data"
+      ],
+      "currentRoleAdmin": [
+            "Info role admin",
+            "Full access"
+      ],
+      "currentRoleStaff": [
+            "Info role staf",
+            "Jualan harian sahaja"
+      ],
+      "staffNote": [
+            "Nota staf",
+            "Mod staf hanya dibenarkan untuk memasukkan jualan harian dan melihat rekod jualan hari ini sahaja."
+      ],
+      "dashboardTitle": [
+            "Tajuk dashboard",
+            "Dashboard Admin"
+      ],
+      "dashboardSubtitle": [
+            "Subtajuk dashboard",
+            "Statistik jualan harian, bulanan, tahunan dan produk terlaris."
+      ],
+      "salesToday": [
+            "Stat jualan hari ini",
+            "Jualan Hari Ini"
+      ],
+      "salesMonth": [
+            "Stat jualan bulan",
+            "Jualan Bulan Ini"
+      ],
+      "salesYear": [
+            "Stat jualan tahun",
+            "Jualan Tahun Ini"
+      ],
+      "topProduct": [
+            "Stat produk terlaris",
+            "Produk Terlaris"
+      ],
+      "chart7": [
+            "Carta 7 hari",
+            "Trend 7 Hari"
+      ],
+      "chart12": [
+            "Carta 12 bulan",
+            "Jualan 12 Bulan"
+      ],
+      "topProductYear": [
+            "Tajuk top produk",
+            "Produk Terlaris Tahun Ini"
+      ],
+      "performance": [
+            "Ringkasan prestasi",
+            "Ringkasan Prestasi"
+      ],
+      "recentTransactions": [
+            "Transaksi terkini",
+            "Transaksi Terkini"
+      ],
+      "dailyTitle": [
+            "Tajuk masuk jualan",
+            "Masuk Jualan Harian"
+      ],
+      "dailySubtitle": [
+            "Subtajuk masuk jualan",
+            "Menu rujukan rekod hari ini dan stok berada dalam Menu Sistem."
+      ],
+      "dailyHelp": [
+            "Ayat bantuan jualan",
+            "Tekan produk atau scan barcode. Produk sama akan terus digabung dalam troli."
+      ],
+      "productList": [
+            "Senarai produk",
+            "Senarai Produk"
+      ],
+      "productListHint": [
+            "Petunjuk senarai produk",
+            "Setiap tekan tambah 1 unit ke troli."
+      ],
+      "addCart": [
+            "Butang tambah troli",
+            "Tambah ke Troli"
+      ],
+      "scannerLabel": [
+            "Label scanner",
+            "Barcode / SKU Scanner"
+      ],
+      "scannerPlaceholder": [
+            "Placeholder scanner",
+            "Scan barcode atau taip SKU produk"
+      ],
+      "scannerButton": [
+            "Butang scanner",
+            "Scan / Tambah"
+      ],
+      "scannerTip": [
+            "Tip scanner",
+            "Tip: setiap tekan atau scan akan tambah 1 unit. Produk sama akan digabung automatik dalam troli."
+      ],
+      "cartEmpty": [
+            "Troli kosong",
+            "Troli masih kosong."
+      ],
+      "totalPayment": [
+            "Jumlah bayaran",
+            "Jumlah Bayaran"
+      ],
+      "payButton": [
+            "Butang bayaran",
+            "Buat Bayaran"
+      ],
+      "discountButton": [
+            "Tajuk diskaun",
+            "Butang Diskaun"
+      ],
+      "noDiscount": [
+            "Butang tiada diskaun",
+            "Tiada Diskaun"
+      ],
+      "normalPrice": [
+            "Label harga normal",
+            "Harga normal"
+      ],
+      "instantDiscount": [
+            "Label diskaun segera",
+            "Diskaun segera"
+      ],
+      "customDiscount": [
+            "Label diskaun custom",
+            "Diskaun Custom RM"
+      ],
+      "customDiscountButton": [
+            "Butang diskaun custom",
+            "Guna Diskaun Custom"
+      ],
+      "activeDiscount": [
+            "Label diskaun aktif",
+            "Diskaun Aktif"
+      ],
+      "paymentMethod": [
+            "Tajuk kaedah bayaran",
+            "Kaedah Pembayaran"
+      ],
+      "paymentMethodSmall": [
+            "Subteks kaedah bayaran",
+            "Kaedah bayaran"
+      ],
+      "note": [
+            "Tajuk catatan",
+            "Catatan"
+      ],
+      "noteChosen": [
+            "Label catatan dipilih",
+            "Catatan Dipilih"
+      ],
+      "notePlaceholder": [
+            "Placeholder catatan",
+            "Pilih Event, Booth, Walkin atau memberNGEGEH"
+      ],
+      "recordsTitle": [
+            "Tajuk rekod jualan",
+            "Rekod Jualan"
+      ],
+      "recordsSubtitle": [
+            "Subtajuk rekod jualan",
+            "Semak jualan harian, bulanan dan tahunan serta eksport laporan CSV."
+      ],
+      "salesReport": [
+            "Tajuk laporan jualan",
+            "Laporan Jualan"
+      ],
+      "filterToday": [
+            "Filter hari ini",
+            "Hari ini"
+      ],
+      "filterMonth": [
+            "Filter bulan ini",
+            "Bulan ini"
+      ],
+      "filterYear": [
+            "Filter tahun ini",
+            "Tahun ini"
+      ],
+      "exportCSV": [
+            "Butang eksport CSV",
+            "Eksport CSV"
+      ],
+      "reset": [
+            "Butang reset",
+            "Reset"
+      ],
+      "receipt": [
+            "Butang resit",
+            "Resit"
+      ],
+      "delete": [
+            "Butang padam",
+            "Padam"
+      ],
+      "productsTitle": [
+            "Tajuk produk",
+            "Produk"
+      ],
+      "productsSubtitle": [
+            "Subtajuk produk",
+            "Admin boleh tambah, kemaskini, upload gambar produk dan tetapkan barcode/SKU."
+      ],
+      "addProductTitle": [
+            "Tajuk tambah produk",
+            "Tambah Produk"
+      ],
+      "productName": [
+            "Label nama produk",
+            "Nama Produk"
+      ],
+      "category": [
+            "Label kategori",
+            "Kategori"
+      ],
+      "price": [
+            "Label harga",
+            "Harga RM"
+      ],
+      "barcode": [
+            "Label barcode",
+            "Barcode / SKU"
+      ],
+      "uploadProductImage": [
+            "Label upload gambar",
+            "Upload Gambar Produk"
+      ],
+      "imageURL": [
+            "Label URL gambar",
+            "URL Gambar Produk"
+      ],
+      "productListAdmin": [
+            "Tajuk senarai produk admin",
+            "Senarai Produk"
+      ],
+      "upload": [
+            "Butang upload",
+            "Upload"
+      ],
+      "remove": [
+            "Butang buang",
+            "Buang"
+      ],
+      "active": [
+            "Status aktif",
+            "Aktif"
+      ],
+      "inactive": [
+            "Status tidak aktif",
+            "Tidak aktif"
+      ],
+      "usersTitle": [
+            "Tajuk pengguna",
+            "Pengguna"
+      ],
+      "usersSubtitle": [
+            "Subtajuk pengguna",
+            "Admin boleh mencipta akaun staf atau admin tambahan. Super Admin boleh mencipta akaun Super Admin."
+      ],
+      "addUserTitle": [
+            "Tajuk tambah pengguna",
+            "Tambah Pengguna"
+      ],
+      "userListTitle": [
+            "Tajuk senarai pengguna",
+            "Senarai Pengguna"
+      ],
+      "settingsTitle": [
+            "Tajuk tetapan",
+            "Tetapan Sistem"
+      ],
+      "settingsSubtitle": [
+            "Subtajuk tetapan",
+            "Backup, import dan reset data sistem LIVE."
+      ],
+      "settingsData": [
+            "Tajuk tetapan data",
+            "Tetapan Data"
+      ],
+      "backupJSON": [
+            "Butang backup JSON",
+            "Download Backup JSON"
+      ],
+      "importJSON": [
+            "Butang import JSON",
+            "Import JSON"
+      ],
+      "resetAll": [
+            "Butang reset data",
+            "Reset Semua Data"
+      ],
+      "superTitle": [
+            "Tajuk super admin",
+            "Super Admin"
+      ],
+      "superSubtitle": [
+            "Subtajuk super admin",
+            "Kawal status LIVE, upgrade data, backup, logo dan teks paparan."
+      ],
+      "upgradeData": [
+            "Tajuk upgrade data",
+            "Upgrade Data / Status LIVE"
+      ],
+      "backupBefore": [
+            "Butang backup sebelum upgrade",
+            "Backup Sebelum Upgrade"
+      ],
+      "upgradeButton": [
+            "Butang upgrade",
+            "Upgrade / Kemas Kini Data"
+      ],
+      "importData": [
+            "Butang import data",
+            "Import Data JSON"
+      ],
+      "frontLogo": [
+            "Tajuk logo depan",
+            "Logo Interface Depan"
+      ],
+      "uploadLogo": [
+            "Butang upload logo",
+            "Upload Logo Baru"
+      ],
+      "resetLogo": [
+            "Butang reset logo",
+            "Reset Logo Asal"
+      ],
+      "dataCheck": [
+            "Tajuk semakan data",
+            "Semakan Ringkas Data"
+      ],
+      "systemHealth": [
+            "Label system health",
+            "System Health"
+      ],
+      "editTextTitle": [
+            "Tajuk edit teks",
+            "Ubah Teks Paparan Sistem"
+      ],
+      "editTextNote": [
+            "Nota edit teks",
+            "Pilih kategori, ubah teks yang diperlukan dan tekan simpan. Ringkas tanpa coding."
+      ],
+      "saveText": [
+            "Butang simpan teks",
+            "Simpan Teks Paparan"
+      ],
+      "resetText": [
+            "Butang reset teks",
+            "Reset Teks Asal"
+      ],
+      "exportText": [
+            "Butang eksport teks",
+            "Eksport Teks JSON"
+      ],
+      "importText": [
+            "Butang import teks",
+            "Import Teks JSON"
+      ],
+      "receiptTitle": [
+            "Tajuk resit",
+            "Resit Jualan"
+      ],
+      "receiptHeader": [
+            "Header resit",
+            "SALES RECEIPT"
+      ],
+      "receiptId": [
+            "Label ID resit",
+            "ID Resit"
+      ],
+      "receiptDate": [
+            "Label tarikh masa",
+            "Tarikh / Masa"
+      ],
+      "receiptTotal": [
+            "Label jumlah resit",
+            "JUMLAH BAYARAN"
+      ],
+      "receiptNote": [
+            "Label catatan resit",
+            "Catatan:"
+      ],
+      "receiptThanks": [
+            "Ucapan resit",
+            "Terima kasih kerana menyokong NGEGEH by WAMB Malaysia."
+      ],
+      "close": [
+            "Butang tutup",
+            "Tutup"
+      ],
+      "nextSale": [
+            "Butang jualan seterusnya",
+            "Jualan Seterusnya"
+      ],
+      "printReceipt": [
+            "Butang print resit",
+            "Print Resit"
+      ],
+      "copyReceipt": [
+            "Butang copy resit",
+            "Copy Teks Resit"
+      ]
+};
+    function defaultInterfaceValues(){ const out={}; Object.keys(DEFAULT_INTERFACE_TEXTS).forEach(k => out[k]=DEFAULT_INTERFACE_TEXTS[k][1]); return out; }
+    function interfaceText(key){ return db?.config?.interfaceTexts?.[key] ?? DEFAULT_INTERFACE_TEXTS[key]?.[1] ?? ''; }
+    function interfaceTextPairs(){
+      return Object.entries(DEFAULT_INTERFACE_TEXTS)
+        .map(([key, item]) => [item[1], interfaceText(key)])
+        .filter(([from,to]) => from && to && from !== to)
+        .sort((a,b)=>b[0].length-a[0].length);
+    }
+    function applyInterfaceTexts(root=document.body){
+      if(!root) return;
+      const pairs = interfaceTextPairs();
+      if(!pairs.length) return;
+      const replaceExact = value => {
+        let out = value;
+        for(const [from,to] of pairs){
+          if(out.trim() === from){
+            const lead = out.match(/^\s*/)?.[0] || '';
+            const trail = out.match(/\s*$/)?.[0] || '';
+            return lead + to + trail;
+          }
+        }
+        return out;
+      };
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode(node){
+        if(!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        if(node.parentElement?.closest('[data-no-text-replace]')) return NodeFilter.FILTER_REJECT;
+        if(['SCRIPT','STYLE','TEXTAREA'].includes(node.parentElement?.tagName)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }});
+      const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(n => { const next = replaceExact(n.nodeValue); if(next !== n.nodeValue) n.nodeValue = next; });
+      root.querySelectorAll?.('input[placeholder], textarea[placeholder]').forEach(el => { const next=replaceExact(el.getAttribute('placeholder')||''); if(next !== el.getAttribute('placeholder')) el.setAttribute('placeholder', next); });
+    }
+    function isSuperAdmin(){ return currentUser?.role === 'superadmin'; }
+    function hasAdminAccess(){ return currentUser?.role === 'admin' || currentUser?.role === 'superadmin'; }
+    function brandLogoSrc(){ return db?.config?.brandLogo || DEFAULT_LOGO; }
+    function applyBrandLogo(){ document.querySelectorAll('[data-logo="main"]').forEach(img => { img.src = brandLogoSrc(); }); }
+
+    const seed = {
+      users:[
+        {username:'superadmin', password:'NGEGEHsuper2026', name:'Super Admin NGEGEH', role:'superadmin'},
+        {username:'admin', password:'NGEGEHadmin2026', name:'Admin NGEGEH', role:'admin'},
+        {username:'staff', password:'staff2026', name:'Staf Jualan', role:'staff'}
+      ],
+      products:[
+        {id:'P001', barcode:'NGBALM001', name:'Mild Ginger Balm', category:'Balm', price:25.00, active:true, image:''},
+        {id:'P002', barcode:'NGOIL001', name:'Ginger Massage Oil', category:'Minyak Urutan', price:35.00, active:true, image:''},
+        {id:'P003', barcode:'NGSCRUB001', name:'Gasak Scrub Detox 3 in 1', category:'Scrub', price:39.00, active:true, image:''},
+        {id:'P004', barcode:'NGLIP001', name:'Butter Lip Cheeks', category:'Kosmetik', price:29.00, active:true, image:''}
+      ],
+      sales:[],
+      meta:{version:20,lastUpgrade:''},
+      config:{brandLogo:'assets/ngegeh-logo-light-crop.png', logoUpdatedAt:'', systemStatus:'live', statusUpdatedAt:'', interfaceTexts:defaultInterfaceValues()}
+    };
+
+    let db = loadDB();
+    let currentUser = JSON.parse(sessionStorage.getItem('ngegeh_current_user') || 'null');
+    let currentPage = 'dashboard';
+    let cart = [];
+    let selectedProductId = '';
+    let selectedPaymentMethod = 'Tunai';
+    let selectedNoteTag = '';
+    let selectedDiscountValue = 0;
+    let currentTextEditorGroup = 0;
+    let interfaceTextDraft = null;
+
+    function migrateDB(data){
+      data = data || deepClone(seed);
+      data.users = data.users || [];
+      deepClone(seed.users).forEach(required => {
+        if(!data.users.some(u => u.username === required.username)) data.users.push(required);
+      });
+      data.users = data.users.map(u => ({...u, role: u.role || 'staff'}));
+      data.products = (data.products || []).map((p, idx) => ({
+        id: p.id || id('P'),
+        barcode: p.barcode || p.sku || (p.id || ('NG' + String(idx+1).padStart(4,'0'))),
+        name: p.name || 'Produk NGEGEH',
+        category: p.category || 'Umum',
+        price: Number(p.price || 0),
+        active: p.active !== false,
+        image: p.image || ''
+      }));
+      data.sales = data.sales || [];
+      data.meta = data.meta || {};
+      data.meta.version = Math.max(Number(data.meta.version || 0), 20);
+      data.meta.lastUpgrade = data.meta.lastUpgrade || '';
+      data.config = data.config || {};
+      data.config.brandLogo = data.config.brandLogo || DEFAULT_LOGO;
+      data.config.logoUpdatedAt = data.config.logoUpdatedAt || '';
+      data.config.systemStatus = data.config.systemStatus || 'live';
+      data.config.statusUpdatedAt = data.config.statusUpdatedAt || '';
+      const defaultTexts = defaultInterfaceValues();
+      data.config.interfaceTexts = {...defaultTexts, ...(data.config.interfaceTexts || {})};
+      const deprecatedTexts = {
+        sidebarInfo:'Data prototype tersimpan dalam browser menggunakan LocalStorage. Untuk kegunaan sebenar, sambungkan kepada database/cloud server.',
+        settingsSubtitle:'Reset data demo atau simpan backup JSON.',
+        superSubtitle:'Upgrade data sistem, backup dan kawalan logo interface depan.',
+        currentRoleSuper:'Upgrade data & logo'
+      };
+      Object.entries(deprecatedTexts).forEach(([key, oldValue]) => {
+        if(data.config.interfaceTexts[key] === oldValue) data.config.interfaceTexts[key] = defaultTexts[key];
+      });
+      delete data.config.interfaceTexts.demoAccount;
+      return data;
+    }
+    function loadDB(){
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
+      if(!raw){ const fresh=deepClone(seed); localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh)); return fresh; }
+      try { const parsed=migrateDB(JSON.parse(raw)); localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed)); return parsed; }
+      catch(e){ const fresh=deepClone(seed); localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh)); return fresh; }
+    }
+    function saveDB(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+    function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
+    function textEditorGroups(){ return [
+      ['Login / Interface Depan',['loginBadge','loginHeroTitle','loginHeroSubtitle','loginTitle','loginHelp','loginButton']],
+      ['Menu & Role',['sidebarTitle','sidebarInfo','menuSystem','menuDashboard','menuDailySales','menuRecords','menuProducts','menuUsers','menuSettings','menuSuperAdmin','menuSalesReference','menuTodayRecords','menuStockRecords','logout','roleSuper','roleAdmin','roleStaff','currentRoleSuper','currentRoleAdmin','currentRoleStaff','staffNote']],
+      ['Dashboard',['dashboardTitle','dashboardSubtitle','salesToday','salesMonth','salesYear','topProduct','chart7','chart12','topProductYear','performance','recentTransactions']],
+      ['Masuk Jualan',['dailyTitle','dailySubtitle','dailyHelp','productList','productListHint','addCart','scannerLabel','scannerPlaceholder','scannerButton','scannerTip','cartEmpty','totalPayment','payButton','discountButton','noDiscount','normalPrice','instantDiscount','customDiscount','customDiscountButton','activeDiscount','paymentMethod','paymentMethodSmall','note','noteChosen','notePlaceholder']],
+      ['Rekod / Produk / Pengguna',['recordsTitle','recordsSubtitle','salesReport','filterToday','filterMonth','filterYear','exportCSV','reset','receipt','delete','productsTitle','productsSubtitle','addProductTitle','productName','category','price','barcode','uploadProductImage','imageURL','productListAdmin','upload','remove','active','inactive','usersTitle','usersSubtitle','addUserTitle','userListTitle']],
+      ['Tetapan / Super Admin',['settingsTitle','settingsSubtitle','settingsData','backupJSON','importJSON','resetAll','superTitle','superSubtitle','upgradeData','backupBefore','upgradeButton','importData','frontLogo','uploadLogo','resetLogo','dataCheck','systemHealth']],
+      ['Resit / Modal',['receiptTitle','receiptHeader','receiptId','receiptDate','receiptTotal','receiptNote','receiptThanks','close','nextSale','printReceipt','copyReceipt']]
+    ]; }
+    function getInterfaceTextDraft(){
+      if(!interfaceTextDraft) interfaceTextDraft = {...defaultInterfaceValues(), ...(db.config?.interfaceTexts || {})};
+      return interfaceTextDraft;
+    }
+    function syncVisibleTextInputsToDraft(){
+      const draft = getInterfaceTextDraft();
+      document.querySelectorAll('[data-text-input]').forEach(input => draft[input.dataset.textInput] = input.value);
+    }
+    function setTextEditorGroup(index){
+      syncVisibleTextInputsToDraft();
+      const groups = textEditorGroups();
+      currentTextEditorGroup = Math.max(0, Math.min(groups.length - 1, Number(index) || 0));
+      const box = document.getElementById('interfaceTextEditorBox');
+      if(box) box.outerHTML = renderInterfaceTextEditor();
+    }
+    function filterTextEditorFields(value){
+      const q = String(value || '').trim().toLowerCase();
+      let shown = 0;
+      document.querySelectorAll('#interfaceTextEditorBox .text-row').forEach(row => {
+        const hit = !q || row.dataset.search.includes(q);
+        row.classList.toggle('hidden', !hit);
+        if(hit) shown++;
+      });
+      const empty = document.getElementById('textEditorEmpty');
+      if(empty) empty.classList.toggle('hidden', shown > 0);
+    }
+    function renderInterfaceTextEditor(){
+      const groups = textEditorGroups();
+      currentTextEditorGroup = Math.max(0, Math.min(groups.length - 1, currentTextEditorGroup || 0));
+      const draft = getInterfaceTextDraft();
+      const [activeTitle, activeKeys] = groups[currentTextEditorGroup];
+      const options = groups.map(([title], idx) => `<option value="${idx}" ${idx===currentTextEditorGroup?'selected':''}>${escapeHTML(title)}</option>`).join('');
+      const field = key => {
+        const label = DEFAULT_INTERFACE_TEXTS[key]?.[0] || key;
+        const value = draft[key] ?? interfaceText(key);
+        const search = `${label} ${key} ${value}`.toLowerCase();
+        return `<div class="text-row" data-search="${escapeHTML(search)}"><label>${escapeHTML(label)}<small>${escapeHTML(key)}</small></label><input data-text-input="${key}" value="${escapeHTML(value)}" placeholder="Tulis teks baharu"></div>`;
+      };
+      return `<section id="interfaceTextEditorBox" class="panel" style="margin-top:18px" data-no-text-replace>
+        <div class="panel-header text-editor-top"><div><h2>${escapeHTML(interfaceText('editTextTitle'))}</h2><p class="muted">Pilih satu kategori sahaja supaya paparan lebih pendek dan mudah dikawal.</p></div><span class="chip gold">TEXT CONTROL</span></div>
+        <div class="system-text-note">${escapeHTML(interfaceText('editTextNote'))}</div>
+        <div class="text-editor-compact-controls">
+          <div class="field"><label>Kategori Paparan</label><select onchange="setTextEditorGroup(this.value)">${options}</select></div>
+          <div class="field"><label>Carian Dalam Kategori</label><input type="search" placeholder="Cari teks yang hendak diubah" oninput="filterTextEditorFields(this.value)"></div>
+        </div>
+        <div class="compact-text-card">
+          <div class="compact-text-head"><h3>${escapeHTML(activeTitle)}</h3><span>${activeKeys.length} teks</span></div>
+          <div class="compact-text-list">${activeKeys.map(field).join('')}</div>
+          <div id="textEditorEmpty" class="empty hidden">Tiada teks dijumpai dalam kategori ini.</div>
+        </div>
+        <div class="text-editor-actions"><button class="btn primary" onclick="saveInterfaceTexts()">${escapeHTML(interfaceText('saveText'))}</button><button class="btn light" onclick="exportInterfaceTexts()">${escapeHTML(interfaceText('exportText'))}</button><label class="btn light">${escapeHTML(interfaceText('importText'))}<input type="file" accept="application/json" onchange="importInterfaceTexts(event)" style="display:none"></label><button class="btn danger" onclick="resetInterfaceTexts()">${escapeHTML(interfaceText('resetText'))}</button></div>
+      </section>`;
+    }
+    function saveInterfaceTexts(){
+      syncVisibleTextInputsToDraft();
+      db.config = db.config || {};
+      db.config.interfaceTexts = {...defaultInterfaceValues(), ...getInterfaceTextDraft()};
+      interfaceTextDraft = {...db.config.interfaceTexts};
+      saveDB(); applyInterfaceTexts(); toast('Teks paparan dikemaskini.'); renderSuperAdmin();
+    }
+    function resetInterfaceTexts(){ if(!confirm('Reset semua teks paparan kepada teks asal?')) return; db.config=db.config||{}; db.config.interfaceTexts=defaultInterfaceValues(); interfaceTextDraft={...db.config.interfaceTexts}; saveDB(); toast('Teks asal digunakan semula.'); renderSuperAdmin(); }
+    function exportInterfaceTexts(){ const blob=new Blob([JSON.stringify(db.config?.interfaceTexts || defaultInterfaceValues(),null,2)],{type:'application/json'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='teks-interface-ngegeh-pos.json'; a.click(); URL.revokeObjectURL(url); }
+    function importInterfaceTexts(e){ const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ db.config=db.config||{}; db.config.interfaceTexts={...defaultInterfaceValues(),...JSON.parse(r.result)}; interfaceTextDraft={...db.config.interfaceTexts}; saveDB(); toast('Teks interface berjaya diimport.'); renderSuperAdmin(); }catch(err){ toast('Fail teks JSON tidak sah.'); } }; r.readAsText(f); }
+
+    document.getElementById('loginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const user = db.users.find(u => u.username === username && u.password === password);
+      if(!user){ toast('Username atau password tidak tepat.'); return; }
+      currentUser = {...user}; delete currentUser.password;
+      sessionStorage.setItem('ngegeh_current_user', JSON.stringify(currentUser));
+      bootApp();
+    });
+
+    function bootApp(){
+      if(!currentUser) return;
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('app').classList.remove('hidden');
+      document.getElementById('rolePill').textContent = isSuperAdmin() ? 'SUPER ADMIN · LIVE SYSTEM' : (currentUser.role === 'admin' ? 'ADMIN · FULL ACCESS' : 'STAF · JUALAN HARIAN');
+      document.getElementById('avatar').textContent = currentUser.name.charAt(0).toUpperCase();
+      document.getElementById('currentName').textContent = currentUser.name;
+      document.getElementById('currentRole').textContent = isSuperAdmin() ? 'Status LIVE & kawalan data' : (currentUser.role === 'admin' ? 'Full access' : 'Jualan harian sahaja');
+      document.getElementById('staffNote').classList.toggle('hidden', currentUser.role !== 'staff');
+      applyBrandLogo(); applyInterfaceTexts();
+      currentPage = currentUser.role === 'staff' ? 'dailySales' : (currentPage || 'dashboard');
+      renderNav(); renderPage(currentPage);
+    }
+    function logout(){ sessionStorage.removeItem('ngegeh_current_user'); currentUser=null; location.reload(); }
+
+    function renderNav(){
+      const nav = document.getElementById('nav');
+      const adminPages = [
+        ['dashboard','📊','Dashboard'], ['dailySales','🧾','Masuk Jualan'], ['records','📁','Rekod Jualan'], ['products','📦','Produk'], ['users','👥','Pengguna'], ['settings','⚙️','Tetapan']
+      ];
+      const superAdminPages = [...adminPages, ['superAdmin','🛡️','Super Admin']];
+      const staffPages = [['dailySales','🧾','Masuk Jualan']];
+      const pages = isSuperAdmin() ? superAdminPages : (hasAdminAccess() ? adminPages : staffPages);
+      const menuButtons = currentPage === 'dailySales' ? `<div class="nav-separator"></div><div class="nav-group-label">Rujukan Jualan</div><button class="nav-action" onclick="showTodayRecords(); closeSalesMenu();"><span>📋</span>Rekod Hari Ini</button><button class="nav-action" onclick="showStockRecord(); closeSalesMenu();"><span>📦</span>Rekod Stok</button>` : '';
+      nav.innerHTML = pages.map(p=>`<button class="${currentPage===p[0]?'active':''}" onclick="renderPage('${p[0]}')"><span>${p[1]}</span>${p[2]}</button>`).join('') + menuButtons;
+    }
+    function setTitle(title, sub){ document.getElementById('pageTitle').textContent=title; document.getElementById('pageSubtitle').textContent=sub; }
+    function updateLayoutMode(){
+      const app = document.getElementById('app');
+      if(!app) return;
+      const compactSales = currentPage === 'dailySales';
+      app.classList.toggle('sales-compact', compactSales);
+      if(!compactSales) app.classList.remove('sidebar-open');
+    }
+    function toggleSalesMenu(){ document.getElementById('app')?.classList.toggle('sidebar-open'); }
+    function closeSalesMenu(){ document.getElementById('app')?.classList.remove('sidebar-open'); }
+    function renderPage(page){
+      if(currentUser.role === 'staff' && page !== 'dailySales') page = 'dailySales';
+      if(page === 'superAdmin' && !isSuperAdmin()) page = 'dashboard';
+      currentPage = page; renderNav(); updateLayoutMode(); closeSalesMenu();
+      if(page==='dashboard') renderDashboard();
+      if(page==='dailySales') renderDailySales();
+      if(page==='records') renderRecords();
+      if(page==='products') renderProducts();
+      if(page==='users') renderUsers();
+      if(page==='settings') renderSettings();
+      if(page==='superAdmin') renderSuperAdmin();
+      applyInterfaceTexts(document.getElementById('app'));
+    }
+
+    function salesInPeriod(type){
+      const t = todayISO();
+      return db.sales.filter(s => type==='day' ? s.date===t : type==='month' ? monthKey(s.date)===monthKey(t) : yearKey(s.date)===yearKey(t));
+    }
+    function sumSales(list){ return list.reduce((a,s)=>a+Number(s.total||0),0); }
+    function allItems(list){ return list.flatMap(s => s.items.map(i => ({...i, sale:s}))); }
+    function topProduct(list){
+      const best = topProductsData(list)[0];
+      return best ? `${best.name} (${best.qty} unit)` : '-';
+    }
+    function topProductsData(list){
+      const map={};
+      allItems(list).forEach(i=>{
+        const key=i.productId || i.name;
+        if(!map[key]) map[key]={id:key,name:i.name,qty:0,revenue:0};
+        map[key].qty += Number(i.qty||0);
+        map[key].revenue += Number(i.price||0)*Number(i.qty||0)-Number(i.discount||0);
+      });
+      return Object.values(map).sort((a,b)=>b.qty-a.qty || b.revenue-a.revenue);
+    }
+    function popularPayment(list){ const m={}; list.forEach(s=>m[s.payment]=(m[s.payment]||0)+1); const x=Object.entries(m).sort((a,b)=>b[1]-a[1])[0]; return x?x[0]:'-'; }
+
+    function renderDashboard(){
+      setTitle('Dashboard Admin', 'Statistik jualan harian, bulanan, tahunan dan produk terlaris.');
+      const day=salesInPeriod('day'), month=salesInPeriod('month'), year=salesInPeriod('year');
+      const weekData = getLastDays(7).map(d => ({date:d, total:sumSales(db.sales.filter(s=>s.date===d))}));
+      const monthData = Array.from({length:12},(_,i)=>String(i+1).padStart(2,'0')).map(m=>({label:m,total:sumSales(db.sales.filter(s=>s.date.startsWith(new Date().getFullYear()+'-'+m)))}));
+      document.getElementById('view').innerHTML = `
+        <div class="grid cols-4">
+          ${statCard('Jualan Hari Ini', fmtRM(sumSales(day)), `${day.length} transaksi`)}
+          ${statCard('Jualan Bulan Ini', fmtRM(sumSales(month)), `${month.length} transaksi`)}
+          ${statCard('Jualan Tahun Ini', fmtRM(sumSales(year)), `${year.length} transaksi`)}
+          ${statCard('Produk Terlaris', topProduct(year), 'Berdasarkan unit tahun ini')}
+        </div>
+        <div class="grid cols-2" style="margin-top:18px">
+          <section class="panel"><div class="panel-header"><h2>Trend 7 Hari</h2><span class="chip gold">Harian</span></div>${chartHTML(weekData.map(x=>x.total), weekData.map(x=>x.date.slice(5)))}</section>
+          <section class="panel"><div class="panel-header"><h2>Jualan 12 Bulan</h2><span class="chip">Tahunan</span></div>${chartHTML(monthData.map(x=>x.total), monthData.map(x=>x.label))}</section>
+        </div>
+        <div class="grid cols-2" style="margin-top:18px">
+          <section class="panel"><div class="panel-header"><h2>Produk Terlaris Tahun Ini</h2><span class="chip gold">Top Product</span></div>${topProductsHTML(year)}</section>
+          <section class="panel"><h2>Ringkasan Prestasi</h2>${performanceHTML(day,month,year)}</section>
+        </div>
+        <div class="grid cols-1" style="margin-top:18px">
+          <section class="panel">${recentSalesHTML(db.sales.slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,8))}</section>
+        </div>`;
+    }
+    function statCard(label,value,note){ return `<section class="stat"><div class="label">${label}</div><div class="value">${value}</div><div class="note">${note}</div></section>` }
+    function getLastDays(n){ const arr=[]; for(let i=n-1;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); arr.push(d.toISOString().slice(0,10)); } return arr; }
+    function chartHTML(values, labels){ const max = Math.max(1, ...values); return `<div class="chart">${values.map((v,i)=>`<div class="bar" style="height:${Math.max(8,(v/max)*210)}px"><span class="bar-value">${v?fmtRM(v).replace('RM ',''):''}</span><span class="bar-label">${labels[i]}</span></div>`).join('')}</div>`; }
+    function topProductsHTML(list){
+      const rows = topProductsData(list).slice(0,6);
+      if(!rows.length) return '<div class="empty">Belum ada jualan untuk kira produk terlaris.</div>';
+      const max = Math.max(...rows.map(r=>r.qty),1);
+      return `<div class="top-product-list">${rows.map((r,i)=>`<div class="top-product-row"><div class="rank">${i+1}</div><div><strong>${escapeHTML(r.name)}</strong><br><span class="muted">${r.qty} unit · ${fmtRM(r.revenue)}</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:${Math.max(6,(r.qty/max)*100)}%"></div></div></div><span class="chip gold">${i===0?'Terlaris':'Top'}</span></div>`).join('')}</div>`;
+    }
+    function performanceHTML(day,month,year){
+      const avg = db.sales.length ? sumSales(db.sales)/db.sales.length : 0;
+      return `<table><tbody>
+        <tr><td>Purata nilai transaksi</td><td><strong>${fmtRM(avg)}</strong></td></tr>
+        <tr><td>Jumlah unit dijual hari ini</td><td><strong>${allItems(day).reduce((a,i)=>a+i.qty,0)} unit</strong></td></tr>
+        <tr><td>Jumlah unit bulan ini</td><td><strong>${allItems(month).reduce((a,i)=>a+i.qty,0)} unit</strong></td></tr>
+        <tr><td>Jumlah transaksi keseluruhan</td><td><strong>${db.sales.length}</strong></td></tr>
+        <tr><td>Kaedah bayaran popular</td><td><strong>${popularPayment(year)}</strong></td></tr>
+      </tbody></table>`;
+    }
+
+    function activeProducts(){ return db.products.filter(p=>p.active); }
+    function ensureSelectedProduct(){ const active = activeProducts(); if(!active.length){ selectedProductId=''; return null; } if(!active.some(p=>p.id===selectedProductId)) selectedProductId = active[0].id; return active.find(p=>p.id===selectedProductId) || active[0]; }
+    function getProduct(pid){ return db.products.find(p=>p.id===pid); }
+    function getSelectedProduct(){ return getProduct(selectedProductId) || ensureSelectedProduct(); }
+    function findProductByCode(code){
+      const q=String(code||'').trim().toLowerCase();
+      return activeProducts().find(p => String(p.barcode||'').toLowerCase()===q || String(p.id||'').toLowerCase()===q || String(p.name||'').toLowerCase()===q);
+    }
+    function placeholderImage(product){
+      const initials = String(product.name || 'NGEGEH').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+      const category = escapeHTML(product.category || 'Produk');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+        <defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f6eddc"/><stop offset="1" stop-color="#ffbd72"/></linearGradient></defs>
+        <rect width="600" height="600" rx="44" fill="url(#g)"/><circle cx="300" cy="220" r="96" fill="rgba(255,255,255,.45)"/>
+        <text x="300" y="255" text-anchor="middle" font-size="120" font-family="Arial, sans-serif" font-weight="700" fill="#8b3a0d">${initials}</text>
+        <text x="300" y="410" text-anchor="middle" font-size="34" font-family="Arial, sans-serif" font-weight="700" fill="#8b5a35">NGEGEH</text>
+        <text x="300" y="452" text-anchor="middle" font-size="24" font-family="Arial, sans-serif" fill="#8b5a35">${category}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+    function productImageSrc(product){ return product?.image || placeholderImage(product || {name:'NGEGEH',category:'Produk'}); }
+    function getCurrentDiscount(){ const input = document.getElementById('saleDiscount'); const value = input ? Math.max(0, parseFloat(input.value || '0')) : Math.max(0, Number(selectedDiscountValue||0)); selectedDiscountValue = value; return value; }
+    function setDiscountValue(value){ selectedDiscountValue = Math.max(0, Number(value||0)); const input = document.getElementById('saleDiscount'); if(input) input.value = selectedDiscountValue ? selectedDiscountValue.toFixed(2) : '0'; renderDiscountOptions(); const label=document.getElementById('activeDiscountLabel'); if(label) label.textContent = fmtRM(selectedDiscountValue); }
+    function applyCustomDiscount(){ const input = document.getElementById('saleDiscount'); setDiscountValue(input ? input.value : 0); toast('Diskaun ditetapkan.'); }
+    function renderDiscountOptions(){ const wrap = document.getElementById('discountOptions'); if(!wrap) return; const options = [0,5,10,20]; wrap.innerHTML = options.map(v=>`<button type="button" class="option-card ${Number(selectedDiscountValue)===v?'active':''}" onclick="setDiscountValue(${v})">${v===0?'Tiada Diskaun':'RM ' + v}<small>${v===0?'Harga normal':'Diskaun segera'}</small></button>`).join(''); applyInterfaceTexts(wrap); }
+    function setPaymentMethod(method){ selectedPaymentMethod = method; const input=document.getElementById('paymentMethod'); if(input) input.value=method; renderPaymentOptions(); }
+    function renderPaymentOptions(){ const wrap=document.getElementById('paymentOptions'); if(!wrap) return; const options=['Tunai','QR Pay','Transfer','Card']; wrap.innerHTML = options.map(m=>`<button type="button" class="option-card ${selectedPaymentMethod===m?'active':''}" onclick="setPaymentMethod('${m}')">${m}<small>Kaedah bayaran</small></button>`).join(''); applyInterfaceTexts(wrap); }
+    function setSaleNoteTag(tag){ selectedNoteTag = tag; const input=document.getElementById('saleNote'); if(input) input.value = tag; renderNoteOptions(); }
+    function renderNoteOptions(){ const wrap=document.getElementById('noteOptions'); if(!wrap) return; const notes=[['Event','Jualan acara / program'],['Booth','Jualan booth / bazar'],['Walkin','Pelanggan datang terus'],['memberNGEGEH','Ahli / member NGEGEH']]; wrap.innerHTML = notes.map(([tag,desc])=>`<button type="button" class="option-card note-card ${selectedNoteTag===tag?'active':''}" onclick="setSaleNoteTag('${tag}')">${tag}<small>${desc}</small></button>`).join(''); applyInterfaceTexts(wrap); }
+
+    function renderDailySales(){
+      setTitle('Masuk Jualan Harian', 'Menu rujukan rekod hari ini dan stok berada dalam Menu Sistem.');
+      ensureSelectedProduct();
+      document.getElementById('view').innerHTML = `
+        <div class="grid">
+          <section class="panel">
+            <div class="sales-mini-header">
+              <div>
+                <h2>Masuk Jualan Harian</h2>
+                <p>Tekan produk atau scan barcode. Produk sama akan terus digabung dalam troli.</p>
+              </div>
+              <span class="chip gold">${todayISO()}</span>
+            </div>
+            <input id="saleProduct" type="hidden">
+            <div class="product-library-header" style="margin-top:0"><strong>Senarai Produk</strong><span class="muted">Setiap tekan tambah 1 unit ke troli.</span></div>
+            <div id="productGrid" class="product-grid-cards"></div>
+
+            <div class="scanner-box">
+              <div class="form-row">
+                <div class="field span-8" style="margin-bottom:0"><label>Barcode / SKU Scanner</label><input id="barcodeInput" placeholder="Scan barcode atau taip SKU produk" onkeydown="if(event.key==='Enter'){event.preventDefault(); addScannedBarcode();}"></div>
+                <div class="span-4"><button class="btn primary block" onclick="addScannedBarcode()">Scan / Tambah</button></div>
+              </div>
+              <div class="scanner-help">Tip: setiap tekan atau scan akan tambah 1 unit. Produk sama akan digabung automatik dalam troli.</div>
+            </div>
+
+            <div id="cartBox" class="cart"></div>
+
+            <div class="sales-option-block">
+              <div class="sales-option-title">Butang Diskaun</div>
+              <div id="discountOptions" class="option-grid"></div>
+              <div class="discount-custom-row">
+                <div class="field" style="margin-bottom:0"><label>Diskaun Custom RM</label><input id="saleDiscount" type="number" min="0" step="0.01" value="${selectedDiscountValue}" oninput="selectedDiscountValue=Math.max(0,parseFloat(this.value||'0')); renderDiscountOptions(); const lbl=document.getElementById('activeDiscountLabel'); if(lbl) lbl.textContent=fmtRM(selectedDiscountValue);"></div>
+                <button type="button" class="btn light" onclick="applyCustomDiscount()">Guna Diskaun Custom</button>
+              </div>
+              <div style="margin-top:10px"><span class="discount-badge">Diskaun Aktif <span id="activeDiscountLabel">${fmtRM(selectedDiscountValue)}</span></span></div>
+            </div>
+
+            <div class="sales-option-block">
+              <div class="sales-option-title">Kaedah Pembayaran</div>
+              <input id="paymentMethod" type="hidden" value="${selectedPaymentMethod}">
+              <div id="paymentOptions" class="option-grid"></div>
+            </div>
+
+            <div class="sales-option-block">
+              <div class="sales-option-title">Catatan</div>
+              <div id="noteOptions" class="option-grid"></div>
+              <div class="field" style="margin-top:12px"><label>Catatan Dipilih</label><input id="saleNote" value="${escapeHTML(selectedNoteTag)}" placeholder="Pilih Event, Booth, Walkin atau memberNGEGEH"></div>
+            </div>
+
+            <button class="btn primary block" onclick="saveSale()">Buat Bayaran</button>
+          </section>
+        </div>`;
+      renderDiscountOptions();
+      renderPaymentOptions();
+      renderNoteOptions();
+      renderProductCards();
+      renderCart();
+      const activeDiscountLabel = document.getElementById('activeDiscountLabel');
+      if(activeDiscountLabel) activeDiscountLabel.textContent = fmtRM(selectedDiscountValue);
+      setTimeout(()=>document.getElementById('barcodeInput')?.focus(),50);
+    }
+    function renderProductCards(){
+      const grid = document.getElementById('productGrid');
+      const select = document.getElementById('saleProduct');
+      const summary = document.getElementById('selectedProductInfo');
+      if(!grid || !select) return;
+      const active = activeProducts();
+      if(!active.length){ if(summary) summary.innerHTML = `<div class="empty" style="width:100%">Tiada produk aktif. Sila aktifkan produk dahulu.</div>`; grid.innerHTML = ''; select.value=''; return; }
+      const selected = ensureSelectedProduct(); select.value = selected.id;
+      if(summary) summary.innerHTML = `<div class="mini-thumb"><img src="${productImageSrc(selected)}" alt="${escapeHTML(selected.name)}"></div><div><h3>${escapeHTML(selected.name)}</h3><p>${escapeHTML(selected.category || 'Produk umum')} · SKU: ${escapeHTML(selected.barcode || selected.id)}</p><span class="product-price">${fmtRM(selected.price)}</span></div>`;
+      grid.innerHTML = active.map(p=>`<button type="button" class="product-card ${selectedProductId===p.id?'active':''}" onclick="quickAddProduct('${p.id}')"><div class="product-thumb"><img src="${productImageSrc(p)}" alt="${escapeHTML(p.name)}"></div><div><div class="product-name">${escapeHTML(p.name)}</div><div class="product-category">${escapeHTML(p.category || 'Umum')} · ${escapeHTML(p.barcode || p.id)}</div><div class="product-price">${fmtRM(p.price)}</div></div><span class="btn ${selectedProductId===p.id?'primary':'light'} small block">Tambah ke Troli</span></button>`).join('');
+    }
+    function selectSaleProduct(pid){ selectedProductId = pid; const sel=document.getElementById('saleProduct'); if(sel) sel.value=pid; renderProductCards(); }
+    function quickAddProduct(pid){ selectSaleProduct(pid); const product = getProduct(pid); const qty = 1; const discount = getCurrentDiscount(); addItemToCart(product, qty, discount); const label=document.getElementById('activeDiscountLabel'); if(label) label.textContent = fmtRM(selectedDiscountValue); }
+    function addItemToCart(product, qty, discount){
+      if(!product){ toast('Sila pilih produk.'); return; }
+      qty = Math.max(1, Number(qty || 1));
+      discount = Math.max(0, Number(discount || 0));
+      const existing = cart.find(i=>i.productId===product.id);
+      if(existing){
+        existing.qty = Math.max(1, Number(existing.qty || 0) + qty);
+        existing.discount = Math.max(0, Number(existing.discount || 0) + discount);
+        existing.price = Number(product.price);
+        existing.barcode = product.barcode || product.id;
+        renderCart();
+        toast('Produk sama dikemaskini automatik dalam troli.');
+        return;
+      }
+      cart.push({productId:product.id, barcode:product.barcode||product.id, name:product.name, price:Number(product.price), qty, discount});
+      renderCart(); toast('Item masuk ke troli.');
+    }
+    function addToCart(){
+      const product = getSelectedProduct();
+      const qty = 1;
+      const discount = getCurrentDiscount();
+      addItemToCart(product, qty, discount);
+      const label=document.getElementById('activeDiscountLabel'); if(label) label.textContent = fmtRM(selectedDiscountValue);
+    }
+    function addScannedBarcode(){
+      const input=document.getElementById('barcodeInput');
+      const code=input.value.trim();
+      if(!code){ toast('Scan atau masukkan barcode dahulu.'); input.focus(); return; }
+      const product = findProductByCode(code);
+      if(!product){ toast('Produk tidak dijumpai untuk barcode/SKU tersebut.'); input.select(); return; }
+      selectedProductId = product.id;
+      const qty = 1;
+      addItemToCart(product, qty, getCurrentDiscount());
+      input.value=''; input.focus(); renderProductCards();
+      const label=document.getElementById('activeDiscountLabel'); if(label) label.textContent = fmtRM(selectedDiscountValue);
+    }
+    function renderCart(){
+      const box = document.getElementById('cartBox'); if(!box) return;
+      if(!cart.length){ box.innerHTML = '<div class="empty">Troli masih kosong.</div>'; applyInterfaceTexts(box); return; }
+      const total = cart.reduce((a,i)=>a+(i.price*i.qty)-i.discount,0);
+      box.innerHTML = cart.map((i,idx)=>`<div class="cart-row"><div><div class="cart-name">${escapeHTML(i.name)}</div><div class="muted">${escapeHTML(i.barcode||'')} · ${fmtRM(i.price)} × ${i.qty}${Number(i.discount||0)>0 ? ' · Diskaun ' + fmtRM(i.discount) : ''}</div></div><input type="number" min="1" value="${i.qty}" onchange="updateCart(${idx},'qty',this.value)"><button class="btn danger small" onclick="removeCart(${idx})">×</button></div>`).join('') + `<div class="total-box"><span>Jumlah Bayaran</span><strong>${fmtRM(total)}</strong></div>`;
+      applyInterfaceTexts(box);
+    }
+    function updateCart(idx, key, val){ cart[idx][key] = key==='qty' ? Math.max(1,parseInt(val||1)) : Math.max(0,parseFloat(val||0)); renderCart(); }
+    function removeCart(idx){ cart.splice(idx,1); renderCart(); }
+    function saveSale(){
+      if(!cart.length){ toast('Troli masih kosong.'); return; }
+      const total = cart.reduce((a,i)=>a+(i.price*i.qty)-i.discount,0);
+      const sale = { id:id('SALE'), date:todayISO(), time:new Date().toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'}), createdAt:new Date().toISOString(), cashier:currentUser.name, cashierUser:currentUser.username, payment:(document.getElementById('paymentMethod')?.value || selectedPaymentMethod || 'Tunai'), note:document.getElementById('saleNote').value.trim(), items:cart.map(x=>({...x})), total };
+      db.sales.push(sale); saveDB(); cart=[]; toast('Jualan berjaya disimpan.'); renderDailySales(); showReceipt(sale);
+    }
+
+    function recentSalesHTML(list, compact=false){
+      return `<h2>${compact?'Senarai Jualan':'Transaksi Terkini'}</h2><div class="table-wrap"><table><thead><tr><th>Tarikh/Masa</th><th>Item</th><th>Cashier</th><th>Bayaran</th><th>Jumlah</th><th></th></tr></thead><tbody>${list.length?list.map(s=>saleRow(s)).join(''):`<tr><td colspan="6" class="empty">Tiada rekod jualan.</td></tr>`}</tbody></table></div>`;
+    }
+    function saleRow(s){ return `<tr><td>${s.date}<br><span class="muted">${s.time}</span></td><td>${s.items.map(i=>`${escapeHTML(i.name)} × ${i.qty}`).join('<br>')}</td><td>${escapeHTML(s.cashier)}</td><td><span class="chip">${escapeHTML(s.payment)}</span></td><td><strong>${fmtRM(s.total)}</strong></td><td><button class="btn small light" onclick='showReceiptById("${s.id}")'>Resit</button></td></tr>`; }
+
+    function renderRecords(){
+      setTitle('Rekod Jualan', 'Semak jualan harian, bulanan dan tahunan serta eksport laporan CSV.');
+      const min = document.getElementById('filterStart')?.value || '';
+      const max = document.getElementById('filterEnd')?.value || '';
+      const q = document.getElementById('filterQ')?.value?.toLowerCase() || '';
+      const filtered = db.sales.filter(s => (!min || s.date>=min) && (!max || s.date<=max) && (!q || JSON.stringify(s).toLowerCase().includes(q))).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+      document.getElementById('view').innerHTML = `
+        <section class="panel">
+          <div class="panel-header"><h2>Laporan Jualan</h2><div><button class="btn light small" onclick="quickFilter('day')">Hari ini</button> <button class="btn light small" onclick="quickFilter('month')">Bulan ini</button> <button class="btn light small" onclick="quickFilter('year')">Tahun ini</button></div></div>
+          <div class="filter-row">
+            <input id="filterStart" type="date" value="${min}" onchange="renderRecords()">
+            <input id="filterEnd" type="date" value="${max}" onchange="renderRecords()">
+            <input id="filterQ" placeholder="Cari produk / cashier / bayaran / barcode" value="${escapeHTML(q)}" oninput="renderRecords()">
+            <button class="btn light" onclick="exportCSV()">Eksport CSV</button>
+            <button class="btn ghost" onclick="clearFilter()">Reset</button>
+          </div>
+          <div class="grid cols-3" style="margin-bottom:18px">
+            ${statCard('Jumlah Rekod Dipaparkan', fmtRM(sumSales(filtered)), `${filtered.length} transaksi`)}
+            ${statCard('Unit Terjual', allItems(filtered).reduce((a,i)=>a+i.qty,0)+' unit', 'Mengikut filter')}
+            ${statCard('Produk Terlaris', topProduct(filtered), 'Mengikut filter')}
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Tarikh</th><th>Item</th><th>Cashier</th><th>Bayaran</th><th>Jumlah</th><th>Tindakan</th></tr></thead><tbody>${filtered.length?filtered.map(s=>`<tr><td>${s.id}</td><td>${s.date}<br><span class="muted">${s.time}</span></td><td>${s.items.map(i=>`${escapeHTML(i.name)} × ${i.qty}`).join('<br>')}</td><td>${escapeHTML(s.cashier)}</td><td>${escapeHTML(s.payment)}</td><td><strong>${fmtRM(s.total)}</strong></td><td><button class="btn small light" onclick='showReceiptById("${s.id}")'>Resit</button> <button class="btn small danger" onclick='deleteSale("${s.id}")'>Padam</button></td></tr>`).join(''):`<tr><td colspan="7" class="empty">Tiada rekod dijumpai.</td></tr>`}</tbody></table></div>
+        </section>`;
+    }
+    function quickFilter(type){ const t=todayISO(); const s=document.getElementById('filterStart'), e=document.getElementById('filterEnd'); if(type==='day'){s.value=t;e.value=t;} if(type==='month'){s.value=monthKey(t)+'-01'; e.value=t;} if(type==='year'){s.value=yearKey(t)+'-01-01'; e.value=t;} renderRecords(); }
+    function clearFilter(){ document.getElementById('filterStart').value=''; document.getElementById('filterEnd').value=''; document.getElementById('filterQ').value=''; renderRecords(); }
+    function deleteSale(saleId){ if(!confirm('Padam rekod jualan ini?')) return; db.sales=db.sales.filter(s=>s.id!==saleId); saveDB(); toast('Rekod dipadam.'); renderRecords(); }
+    function exportCSV(){
+      const rows = [['ID','Tarikh','Masa','Cashier','Barcode','Produk','Kuantiti','Harga Unit','Diskaun','Kaedah Bayaran','Jumlah Transaksi','Catatan']];
+      db.sales.forEach(s => s.items.forEach(i => rows.push([s.id,s.date,s.time,s.cashier,i.barcode||'',i.name,i.qty,i.price,i.discount,s.payment,s.total,s.note||''])));
+      const csv = rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');
+      const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='laporan-jualan-ngegeh.csv'; a.click(); URL.revokeObjectURL(url);
+    }
+
+    function renderProducts(){
+      setTitle('Produk', 'Admin boleh tambah, kemaskini, upload gambar produk dan tetapkan barcode/SKU.');
+      document.getElementById('view').innerHTML = `
+        <div class="grid cols-2">
+          <section class="panel"><h2>Tambah Produk</h2>
+            <div class="field"><label>Nama Produk</label><input id="prodName" placeholder="Contoh: NGEGEH Ginger Balm"></div>
+            <div class="field"><label>Kategori</label><input id="prodCat" placeholder="Balm / Oil / Scrub"></div>
+            <div class="field"><label>Harga RM</label><input id="prodPrice" type="number" step="0.01" min="0" placeholder="0.00"></div>
+            <div class="field"><label>Barcode / SKU</label><input id="prodBarcode" placeholder="Contoh: NGBALM001"></div>
+            <div class="field"><label>Upload Gambar Produk</label><input id="prodImageFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
+            <div class="field"><label>URL Gambar Produk</label><input id="prodImage" placeholder="https://... atau biarkan kosong"></div>
+            <button class="btn primary" onclick="addProduct()">Tambah Produk</button>
+          </section>
+          <section class="panel"><h2>Senarai Produk</h2><div class="table-wrap"><table><thead><tr><th>Gambar</th><th>Produk</th><th>Kategori</th><th>Harga</th><th>Barcode/SKU</th><th>Gambar</th><th>Status</th><th></th></tr></thead><tbody>${db.products.map(p=>`<tr><td><div class="product-preview"><img src="${productImageSrc(p)}" alt="${escapeHTML(p.name)}"></div></td><td><input value="${escapeHTML(p.name)}" onchange="editProduct('${p.id}','name',this.value)"></td><td><input value="${escapeHTML(p.category)}" onchange="editProduct('${p.id}','category',this.value)"></td><td><input type="number" step="0.01" value="${p.price}" onchange="editProduct('${p.id}','price',this.value)"></td><td><input value="${escapeHTML(p.barcode || '')}" onchange="editProduct('${p.id}','barcode',this.value)"></td><td><label class="btn small light">Upload<input type="file" accept="image/png,image/jpeg,image/webp" onchange="uploadProductImage('${p.id}',event)" style="display:none"></label><br><input value="${escapeHTML(p.image || '')}" placeholder="URL / data image" onchange="editProduct('${p.id}','image',this.value)" style="margin-top:8px;min-width:190px"><br><button class="btn small danger" onclick="clearProductImage('${p.id}')" style="margin-top:8px">Buang</button></td><td><span class="chip ${p.active?'':'red'}">${p.active?'Aktif':'Tidak aktif'}</span></td><td><button class="btn small light" onclick="toggleProduct('${p.id}')">${p.active?'Nyahaktif':'Aktifkan'}</button></td></tr>`).join('')}</tbody></table></div></section>
+        </div>`;
+    }
+    function uniqueBarcode(barcode, currentId=''){
+      const q = String(barcode||'').trim().toLowerCase();
+      if(!q) return true;
+      return !db.products.some(p => p.id!==currentId && String(p.barcode||'').trim().toLowerCase()===q);
+    }
+    function readImageFile(file, callback){
+      if(!file) return callback('');
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const max = 800; let {width, height} = img;
+          if(width > max || height > max){ const ratio = Math.min(max/width, max/height); width = Math.round(width*ratio); height = Math.round(height*ratio); }
+          const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+          const ctx = canvas.getContext('2d'); ctx.drawImage(img,0,0,width,height);
+          callback(canvas.toDataURL('image/jpeg',0.86));
+        };
+        img.onerror = () => callback(reader.result);
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    function addProduct(){
+      const name=document.getElementById('prodName').value.trim(), category=document.getElementById('prodCat').value.trim(), price=parseFloat(document.getElementById('prodPrice').value||0), barcode=document.getElementById('prodBarcode').value.trim() || id('SKU'), imageUrl=document.getElementById('prodImage').value.trim();
+      if(!name||!price){toast('Nama produk dan harga diperlukan.');return;}
+      if(!uniqueBarcode(barcode)){toast('Barcode/SKU sudah digunakan.');return;}
+      const file=document.getElementById('prodImageFile').files[0];
+      readImageFile(file, dataUrl => {
+        db.products.push({id:id('P'), barcode, name, category:category||'Umum', price, active:true, image:dataUrl || imageUrl});
+        saveDB(); toast('Produk ditambah.'); renderProducts();
+      });
+    }
+    function editProduct(pid,key,val){
+      const p=db.products.find(x=>x.id===pid); if(!p)return;
+      if(key==='barcode' && !uniqueBarcode(val,pid)){toast('Barcode/SKU sudah digunakan.'); renderProducts(); return;}
+      p[key]=key==='price'?parseFloat(val||0):val; saveDB(); toast('Produk dikemaskini.');
+    }
+    function uploadProductImage(pid,event){
+      const p=db.products.find(x=>x.id===pid); if(!p)return;
+      const file=event.target.files[0]; if(!file) return;
+      readImageFile(file, dataUrl => { p.image=dataUrl; saveDB(); toast('Gambar produk dimuat naik.'); renderProducts(); });
+    }
+    function clearProductImage(pid){ const p=db.products.find(x=>x.id===pid); if(!p)return; p.image=''; saveDB(); toast('Gambar dibuang.'); renderProducts(); }
+    function toggleProduct(pid){ const p=db.products.find(x=>x.id===pid); p.active=!p.active; saveDB(); renderProducts(); }
+
+    function renderUsers(){
+      setTitle('Pengguna', 'Admin boleh mencipta akaun staf atau admin tambahan. Super Admin boleh mencipta akaun Super Admin.');
+      const roleOptions = `<option value="staff">Staf</option><option value="admin">Admin</option>${isSuperAdmin()?'<option value="superadmin">Super Admin</option>':''}`;
+      document.getElementById('view').innerHTML = `
+      <div class="grid cols-2"><section class="panel"><h2>Tambah Pengguna</h2>
+        <div class="field"><label>Nama</label><input id="userName" placeholder="Nama staf"></div><div class="field"><label>Username</label><input id="userUsername" placeholder="username"></div><div class="field"><label>Password</label><input id="userPassword" placeholder="password"></div><div class="field"><label>Role</label><select id="userRole">${roleOptions}</select></div><button class="btn primary" onclick="addUser()">Tambah Pengguna</button>
+      </section><section class="panel"><h2>Senarai Pengguna</h2><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Username</th><th>Role</th><th></th></tr></thead><tbody>${db.users.map(u=>`<tr><td>${escapeHTML(u.name)}</td><td>${escapeHTML(u.username)}</td><td><span class="chip ${u.role==='admin'||u.role==='superadmin'?'gold':''}">${u.role}</span></td><td>${['admin','staff','superadmin'].includes(u.username)?'':`<button class="btn small danger" onclick="deleteUser('${u.username}')">Padam</button>`}</td></tr>`).join('')}</tbody></table></div></section></div>`;
+    }
+    function addUser(){ const name=document.getElementById('userName').value.trim(), username=document.getElementById('userUsername').value.trim(), password=document.getElementById('userPassword').value.trim(), role=document.getElementById('userRole').value; if(!name||!username||!password){toast('Lengkapkan semua maklumat pengguna.');return;} if(role==='superadmin' && !isSuperAdmin()){toast('Hanya Super Admin boleh mencipta akaun Super Admin.');return;} if(db.users.some(u=>u.username===username)){toast('Username sudah wujud.');return;} db.users.push({name,username,password,role}); saveDB(); toast('Pengguna ditambah.'); renderUsers(); }
+    function deleteUser(username){ if(['admin','staff','superadmin'].includes(username)){toast('Akaun asas sistem tidak boleh dipadam.');return;} if(!confirm('Padam pengguna ini?'))return; db.users=db.users.filter(u=>u.username!==username); saveDB(); renderUsers(); }
+
+    function renderSettings(){
+      setTitle('Tetapan Sistem', 'Backup, import dan reset data sistem LIVE.');
+      document.getElementById('view').innerHTML = `<section class="panel"><h2>Tetapan Data</h2><p class="muted">Status LIVE. Sistem menyimpan data dalam browser menggunakan LocalStorage. Gunakan eksport/import JSON untuk backup berkala.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn light" onclick="downloadJSON()">Download Backup JSON</button><label class="btn light">Import JSON<input type="file" accept="application/json" onchange="importJSON(event)" style="display:none"></label><button class="btn danger" onclick="resetDemo()">Reset Semua Data</button></div></section>`;
+    }
+    function renderSuperAdmin(){
+      if(!isSuperAdmin()){ renderPage('dashboard'); return; }
+      setTitle('Super Admin', 'Kawal status LIVE, upgrade data, backup, logo dan teks paparan.');
+      const logo = brandLogoSrc();
+      const dataSize = (new Blob([JSON.stringify(db)]).size / 1024).toFixed(1) + ' KB';
+      document.getElementById('view').innerHTML = `
+        <div class="grid cols-2">
+          <section class="panel">
+            <div class="panel-header"><h2>Upgrade Data / Status LIVE</h2><span class="chip gold">SUPER ADMIN</span></div>
+            <div class="super-admin-alert"><strong>Nota:</strong> Gunakan fungsi ini untuk naik taraf struktur data dan aktifkan status LIVE tanpa membuang rekod jualan.</div>
+            <div class="table-wrap"><table><tbody>
+              <tr><td>Versi Data</td><td><strong>v${db.meta?.version || 20}</strong></td></tr>
+              <tr><td>Status Sistem</td><td><span class="chip gold">${(db.config?.systemStatus || 'live').toUpperCase()}</span></td></tr>
+              <tr><td>Status LIVE Dikemaskini</td><td><strong>${escapeHTML(db.config?.statusUpdatedAt || '-')}</strong></td></tr>
+              <tr><td>Naik Taraf Terakhir</td><td><strong>${escapeHTML(db.meta?.lastUpgrade || '-')}</strong></td></tr>
+              <tr><td>Jumlah Pengguna</td><td><strong>${db.users.length}</strong></td></tr>
+              <tr><td>Jumlah Produk</td><td><strong>${db.products.length}</strong></td></tr>
+              <tr><td>Jumlah Transaksi</td><td><strong>${db.sales.length}</strong></td></tr>
+              <tr><td>Saiz Data Browser</td><td><strong>${dataSize}</strong></td></tr>
+            </tbody></table></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn light" onclick="downloadJSON()">Backup Sebelum Upgrade</button><button class="btn primary" onclick="upgradeSystemData()">Upgrade / Kemas Kini Data</button><button class="btn primary" onclick="upgradeToLiveStatus()">Upgrade ke Status LIVE</button><label class="btn light">Import Data JSON<input type="file" accept="application/json" onchange="importJSON(event)" style="display:none"></label></div>
+          </section>
+          <section class="panel">
+            <div class="panel-header"><h2>Logo Interface Depan</h2><span class="chip">Branding</span></div>
+            <p class="muted">Logo ini akan digunakan pada paparan log masuk, sidebar sistem dan resit jualan.</p>
+            <div class="logo-preview-box"><img src="${logo}" data-logo="main" alt="Logo NGEGEH"></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap"><label class="btn primary">Upload Logo Baru<input type="file" accept="image/png,image/jpeg,image/webp" onchange="uploadBrandLogo(event)" style="display:none"></label><button class="btn light" onclick="resetBrandLogo()">Reset Logo Asal</button></div>
+            <p class="muted" style="margin-top:12px">Saranan: gunakan logo PNG/JPG berkualiti tinggi, nisbah mendatar dan latar belakang transparent atau terang.</p>
+          </section>
+        </div>
+        ${renderInterfaceTextEditor()}
+        <section class="panel" style="margin-top:18px">
+          <div class="panel-header"><h2>Semakan Ringkas Data</h2><span class="chip gold">System Health</span></div>
+          <div class="system-health-grid">
+            ${statCard('Status Sistem', (db.config?.systemStatus || 'live').toUpperCase(), 'Sistem LIVE aktif')}
+            ${statCard('Produk Aktif', activeProducts().length + ' produk', 'Sedia untuk jualan')}
+            ${statCard('Jualan Hari Ini', fmtRM(sumSales(salesInPeriod('day'))), salesInPeriod('day').length + ' transaksi')}
+            ${statCard('Logo Interface', db.config?.brandLogo ? 'Aktif' : 'Default', db.config?.logoUpdatedAt || 'Logo asal')}
+          </div>
+        </section>`;
+      applyBrandLogo();
+      applyInterfaceTexts(document.getElementById('view'));
+    }
+    function upgradeToLiveStatus(){
+      db.config = db.config || {};
+      db.config.systemStatus = 'live';
+      db.config.statusUpdatedAt = new Date().toLocaleString('ms-MY');
+      db.meta = db.meta || {};
+      db.meta.version = Math.max(Number(db.meta.version || 0), 20);
+      saveDB();
+      toast('Sistem berjaya dinaik taraf kepada status LIVE.');
+      renderSuperAdmin();
+    }
+    function upgradeSystemData(){
+      if(!confirm('Teruskan upgrade data sistem? Backup disarankan sebelum upgrade.')) return;
+      db = migrateDB(db);
+      db.meta = db.meta || {};
+      db.meta.version = 20;
+      db.config = db.config || {};
+      db.config.systemStatus = db.config.systemStatus || 'live';
+      db.meta.lastUpgrade = new Date().toLocaleString('ms-MY');
+      saveDB(); applyBrandLogo(); toast('Data sistem berjaya diupgrade.'); renderSuperAdmin();
+    }
+    function readLogoFile(file, callback){
+      if(!file) return callback('');
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const max = 1000; let {width, height} = img;
+          if(width > max || height > max){ const ratio = Math.min(max/width, max/height); width = Math.round(width*ratio); height = Math.round(height*ratio); }
+          const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+          const ctx = canvas.getContext('2d'); ctx.clearRect(0,0,width,height); ctx.drawImage(img,0,0,width,height);
+          callback(canvas.toDataURL('image/png'));
+        };
+        img.onerror = () => callback('');
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    function uploadBrandLogo(event){
+      const file = event.target.files[0]; if(!file) return;
+      readLogoFile(file, dataUrl => {
+        if(!dataUrl){ toast('Logo tidak dapat dibaca.'); return; }
+        db.config = db.config || {};
+        db.config.brandLogo = dataUrl;
+        db.config.logoUpdatedAt = new Date().toLocaleString('ms-MY');
+        saveDB(); applyBrandLogo(); toast('Logo interface depan dikemaskini.'); renderSuperAdmin();
+      });
+    }
+    function resetBrandLogo(){
+      if(!confirm('Reset logo kepada logo asal NGEGEH?')) return;
+      db.config = db.config || {};
+      db.config.brandLogo = DEFAULT_LOGO;
+      db.config.logoUpdatedAt = new Date().toLocaleString('ms-MY') + ' · reset logo asal';
+      saveDB(); applyBrandLogo(); toast('Logo asal digunakan semula.'); renderSuperAdmin();
+    }
+    function downloadJSON(){ const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='backup-ngegeh-pos.json'; a.click(); URL.revokeObjectURL(url); }
+    function importJSON(e){ const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ db=migrateDB(JSON.parse(r.result)); saveDB(); applyBrandLogo(); toast('Backup berjaya diimport.'); renderPage(currentPage); }catch(err){ toast('Fail JSON tidak sah.'); } }; r.readAsText(f); }
+    function resetDemo(){ if(!confirm('Reset semua data sistem? Pastikan backup JSON dibuat dahulu.'))return; db=deepClone(seed); db.config.systemStatus='live'; db.config.statusUpdatedAt=new Date().toLocaleString('ms-MY'); saveDB(); applyBrandLogo(); toast('Data sistem telah direset dalam status LIVE.'); renderPage('dashboard'); }
+
+    function openInfoModal(title, body){
+      document.getElementById('modalCard').innerHTML = `<div class="panel-header"><h2>${title}</h2><button class="btn small light" onclick="closeModal()">Tutup</button></div>${body}`;
+      document.getElementById('modal').classList.remove('hidden');
+      applyInterfaceTexts(document.getElementById('modalCard'));
+    }
+    function showTodayRecords(){
+      const todays = salesInPeriod('day').slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+      openInfoModal('Rekod Hari Ini', `<div class="panel-header" style="margin-top:-4px"><span class="chip">${fmtRM(sumSales(todays))}</span><span class="muted">${todays.length} transaksi</span></div>${recentSalesHTML(todays, true)}`);
+    }
+    function stockRecordHTML(){
+      const active = activeProducts();
+      const selected = ensureSelectedProduct();
+      const selectedHTML = selected ? `<div class="product-selected-summary"><div class="mini-thumb"><img src="${productImageSrc(selected)}" alt="${escapeHTML(selected.name)}"></div><div><h3>${escapeHTML(selected.name)}</h3><p>${escapeHTML(selected.category || 'Produk umum')} · SKU: ${escapeHTML(selected.barcode || selected.id)}</p><span class="product-price">${fmtRM(selected.price)}</span></div></div>` : `<div class="empty">Tiada produk dipilih.</div>`;
+      const rows = active.map(p=>`<tr><td><strong>${escapeHTML(p.name)}</strong><br><span class="muted">${escapeHTML(p.category || 'Umum')}</span></td><td>${escapeHTML(p.barcode || p.id)}</td><td>${fmtRM(p.price)}</td><td><span class="chip">${p.active ? 'Aktif' : 'Tidak Aktif'}</span></td></tr>`).join('');
+      return `${selectedHTML}<div class="scanner-help" style="margin:0 0 14px">Ruang ini hanya dipaparkan apabila diperlukan sebagai rujukan rekod stok, SKU dan harga produk.</div><div class="table-wrap"><table><thead><tr><th>Produk</th><th>SKU / Barcode</th><th>Harga</th><th>Status</th></tr></thead><tbody>${rows || `<tr><td colspan="4" class="empty">Tiada produk aktif.</td></tr>`}</tbody></table></div>`;
+    }
+    function showStockRecord(){ openInfoModal('Pilihan Produk / Rekod Stok', stockRecordHTML()); }
+    function showReceiptById(saleId){ const sale=db.sales.find(s=>s.id===saleId); if(sale) showReceipt(sale); }
+    function receiptHTML(sale){
+      const itemRows = sale.items.map(i=>`<tr><td>${escapeHTML(i.name)}<br><span class="muted">${escapeHTML(i.barcode||'')}</span></td><td>${i.qty}</td><td>${fmtRM(i.price)}</td><td>${fmtRM(i.discount)}</td><td><strong>${fmtRM(i.price*i.qty-i.discount)}</strong></td></tr>`).join('');
+      return `<div class="receipt-card">
+        <div class="receipt-head"><img src="${brandLogoSrc()}" data-logo="main" alt="NGEGEH"><h2>SALES RECEIPT</h2></div>
+        <div class="receipt-body">
+          <div class="receipt-meta">
+            <div><strong>ID Resit</strong><br>${escapeHTML(sale.id)}</div>
+            <div><strong>Tarikh / Masa</strong><br>${sale.date} · ${sale.time}</div>
+            <div><strong>Cashier</strong><br>${escapeHTML(sale.cashier)}</div>
+            <div><strong>Bayaran</strong><br>${escapeHTML(sale.payment)}</div>
+          </div>
+          <div class="table-wrap"><table class="receipt-table"><thead><tr><th>Produk</th><th>Qty</th><th>Harga</th><th>Diskaun</th><th>Subtotal</th></tr></thead><tbody>${itemRows}</tbody></table></div>
+          <div class="receipt-total"><span>JUMLAH BAYARAN</span><strong>${fmtRM(sale.total)}</strong></div>
+          <p><strong>Catatan:</strong> ${escapeHTML(sale.note || '-')}</p>
+          <div class="receipt-thanks">Terima kasih kerana menyokong NGEGEH by WAMB Malaysia.</div>
+        </div>
+      </div>`;
+    }
+    function showReceipt(sale){
+      document.getElementById('modalCard').innerHTML = `<div class="panel-header"><h2>Resit Jualan</h2><button class="btn small light" onclick="closeModal()">Tutup</button></div>${receiptHTML(sale)}<div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn primary" onclick="startNextSale()">Jualan Seterusnya</button><button class="btn light" onclick="window.print()">Print Resit</button><button class="btn light" onclick="copyReceipt('${sale.id}')">Copy Teks Resit</button></div>`;
+      document.getElementById('modal').classList.remove('hidden');
+      applyInterfaceTexts(document.getElementById('modalCard'));
+    }
+    function startNextSale(){
+      cart = [];
+      selectedProductId = '';
+      selectedPaymentMethod = 'Tunai';
+      selectedNoteTag = '';
+      selectedDiscountValue = 0;
+      closeModal();
+      renderPage('dailySales');
+      toast('Sedia untuk jualan seterusnya.');
+      setTimeout(()=>document.getElementById('barcodeInput')?.focus(),80);
+    }
+    function copyReceipt(saleId){
+      const sale=db.sales.find(s=>s.id===saleId); if(!sale) return;
+      const text = `NGEGEH by WAMB Malaysia\nSALES RECEIPT\nID: ${sale.id}\nTarikh: ${sale.date} ${sale.time}\nCashier: ${sale.cashier}\nBayaran: ${sale.payment}\n\n${sale.items.map(i=>`${i.name} (${i.barcode||''})\n${i.qty} x ${fmtRM(i.price)} - Diskaun ${fmtRM(i.discount)} = ${fmtRM(i.price*i.qty-i.discount)}`).join('\n\n')}\n\nJUMLAH: ${fmtRM(sale.total)}\nCatatan: ${sale.note || '-'}\n\nTerima kasih kerana menyokong NGEGEH.`;
+      navigator.clipboard.writeText(text); toast('Teks resit disalin.');
+    }
+    function closeModal(){ document.getElementById('modal').classList.add('hidden'); }
+    document.getElementById('modal').addEventListener('click', e => { if(e.target.id==='modal') closeModal(); });
+    applyBrandLogo();
+    applyInterfaceTexts();
+    if(currentUser) bootApp();
+  </script>
+</body>
+</html>
